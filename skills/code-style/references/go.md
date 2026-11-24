@@ -1,16 +1,14 @@
 # Go
 
-Go code must match these conventions. Apply to all new and edited code; flag violations when reviewing.
-
-Do not apply to third-party or vendored Go code, or when the user explicitly requests a different style.
+Apply to all new and edited Go code; flag violations when reviewing.
 
 Contents: names, constructors, inline assignment, error handling (`%w`, error-first, sentinels), whitespace, long calls, nested calls, enums, interfaces, comments, libraries, values vs pointers, minimalism, common mistakes.
 
 ## Descriptive Variable Names
 
-Never use single- or two-letter variable names (`c`, `r`, `q`) for locals. Use names that describe the value: `jobBytes`, `queueData`, `jobJSON`, `request`, `response`, `client`, `report`, `jobs`, `query`.
+Never use single- or two-letter variable names (`c`, `r`, `q`, `id`) for locals. Use names that describe the value: `jobBytes`, `queueData`, `jobJSON`, `jobID`, `request`, `response`, `client`, `report`, `jobs`, `query`.
 
-Exception: method receivers use a short name — one letter (or two/three only when one letter clashes). Use the first letter of the main noun in the type name (e.g. `*Queue` → `q`, `*Job` → `j`, `*Client` → `c`). Receivers are not locals; they repeat on every method of the type, so brevity is idiomatic.
+Exceptions: `ok` in the comma-ok forms (see Inline Assignment), and method receivers. A receiver uses a short name: one letter (or two/three only when one letter clashes). Use the first letter of the main noun in the type name (e.g. `*Queue` → `q`, `*Job` → `j`, `*Client` → `c`). Receivers are not locals; they repeat on every method of the type, so brevity is idiomatic.
 
 ```go
 // bad
@@ -61,7 +59,7 @@ if queue != "" {
 }
 ```
 
-Exception: the Go map-lookup idiom `if x, ok := m[k]; ok` is allowed; it is a built-in comma-ok form, not an assignment.
+Exception: the built-in comma-ok forms are allowed in the condition: map lookup `if x, ok := m[k]; ok`, type assertion `if v, ok := x.(T); ok`, and channel receive `if v, ok := <-ch; ok`.
 
 ## Error-First, Happy Path Down the Left Margin
 
@@ -86,7 +84,7 @@ run(job, timeout)
 
 ## Wrap Errors with %w
 
-Never `return err` bare; never format errors with `%v`. Always wrap with `fmt.Errorf` and the `%w` verb to preserve the error chain:
+Never `return err` bare after a failed call; never format errors with `%v`. Always wrap with `fmt.Errorf` and the `%w` verb to preserve the error chain. Passing a callee's results straight through is fine: `return json.Marshal(data)`, `return printJSON(job)`.
 
 ```go
 // bad
@@ -110,7 +108,8 @@ func showJobAction(ctx context.Context, cmd *Command) error {
 		return fmt.Errorf("get client: %w", err)
 	}
 
-	job, err := client.Job(ctx, cmd.String("id"))
+	jobID := cmd.String("id")
+	job, err := client.Job(ctx, jobID)
 	if err != nil {
 		return fmt.Errorf("get job: %w", err)
 	}
@@ -119,8 +118,7 @@ func showJobAction(ctx context.Context, cmd *Command) error {
 		return printJSON(job)
 	}
 
-	// render...
-	return nil
+	return render(job)
 }
 ```
 
@@ -128,19 +126,19 @@ Reserve blank lines for top-level steps (build client / fetch / JSON-check / ren
 
 ## Split Long Calls Across Lines
 
-Split a call over multiple lines, one argument per line, only when it has 4+ arguments or does not fit on a single line. Two- and three-argument calls stay inline — one-per-line splitting of short calls is noise, not clarity. `gofmt` does not do this for you; split by hand, each argument on its own line with a trailing comma:
+Split a call over multiple lines, one argument per line, only when it has 4+ arguments or does not fit within about 100 characters. Two- and three-argument calls that fit stay inline — one-per-line splitting of short calls is noise, not clarity. `gofmt` does not do this for you; split by hand, each argument on its own line with a trailing comma:
 
 ```go
 // good
 jobs, err := client.List(
 	ctx,
-	cmd.String("queue"),
-	cmd.Int("limit"),
-	cmd.Bool("failed"),
+	queue,
+	limit,
+	failed,
 )
 
-// bad (too long / hard to scan)
-jobs, err := client.List(ctx, cmd.String("queue"), cmd.Int("limit"), cmd.Bool("failed"))
+// bad — 4 arguments on one line
+jobs, err := client.List(ctx, queue, limit, failed)
 ```
 
 Apply the same to library calls that take a closure, e.g. `lo.UniqBy`:
@@ -174,10 +172,10 @@ Do not nest function calls (`f(g(x))`). Assign each call's result to a variable 
 
 ```go
 // bad
-return printJSON(client.Job(ctx, id))
+return printJSON(client.Job(ctx, jobID))
 
 // good
-job, err := client.Job(ctx, id)
+job, err := client.Job(ctx, jobID)
 if err != nil {
 	return fmt.Errorf("get job: %w", err)
 }
@@ -216,20 +214,18 @@ A `var s Status` silently reads as 0 — if that maps to a real state like `Stat
 - Do not define an interface next to a type with only one implementation. Start with the concrete struct; extract the interface when a second consumer, implementation, or test mock appears.
 - Define interfaces in the package that consumes them, not the package that implements them. The consumer owns the contract and needs only the methods it calls.
 - Accept interfaces in constructors; return concrete structs — an interface return hides every other method of the concrete type from callers.
-- When implementing one, add the compile-time check near the type: `var _ JobStore = (*JobStore)(nil)`.
+- To check that a type implements an interface, add `var _ JobStore = (*MemoryJobStore)(nil)` in a package that already sees both, such as the consumer's test file or the wiring package. Do not import the consumer into the implementing package only for this check.
 
 ## Keep Comments Minimal
 
-All comments follow the Comments section of the skill: remove slop, today's fact not history, one line unless the second carries a new fact. When editing nearby code, leave comments that are already there (unless running [simplify-code](../../simplify-code/SKILL.md), which strips narrating comments). For comments you write, prefer rewriting the code to be self-explanatory over adding a comment.
-
-No package or file preamble comments: code should document itself. Design and usage context belongs in a README or the docs of the specific exported symbol, not in a blurb above `package` or the imports.
+All comments follow the Comments section of [SKILL.md](../SKILL.md). For comments you write, prefer rewriting the code to be self-explanatory over adding a comment.
 
 ## Prefer Libraries Over Hand-Rolled Code
 
-Prefer a well-established library over writing your own helper whenever one already covers the need. Priority: standard library first, then a trusted third-party library. Only hand-roll when neither provides it.
+Prefer a well-established library over writing your own helper whenever one already covers the need. Priority: standard library first, then a dependency already in `go.mod`. Only hand-roll when neither provides it, and do not add a new dependency for a single helper.
 
 - Use stdlib when it covers the need (e.g. `strings.Split` over a hand-rolled splitter, `uuid.NewString()` over a hand-decoded UUID).
-- Use `github.com/samber/lo` for common slice/map helpers (e.g. `lo.Filter`, `lo.UniqBy`, `lo.FlatMap`, `lo.FilterMap`) instead of a hand-rolled loop.
+- Use `github.com/samber/lo` for common slice/map helpers (e.g. `lo.Filter`, `lo.UniqBy`, `lo.FlatMap`, `lo.FilterMap`) instead of a hand-rolled loop, only when `lo` is already in `go.mod`.
 - Compile regexps once at package level: `var nameRegex = regexp.MustCompile(...)`, never inside a function. One package-level regexp beats a hand-rolled character loop for format validation.
 - Do not reimplement what a dependency already provides.
 
@@ -239,12 +235,12 @@ Return plain values (not pointers) for data structures and config-like types. Th
 
 ```go
 // bad
-func (c *Client) Job(id string) (*Job, error) {
+func (c *Client) Job(jobID string) (*Job, error) {
 	return nil, fmt.Errorf("get job: %w", err)
 }
 
 // good
-func (c *Client) Job(id string) (Job, error) {
+func (c *Client) Job(jobID string) (Job, error) {
 	return Job{}, fmt.Errorf("get job: %w", err)
 }
 ```
@@ -257,23 +253,19 @@ No speculative features, no abstractions that weren't requested, no boilerplate.
 
 Within a package, split files by domain rather than size: more, smaller files that each own one domain (e.g. auth, transport, types) over one large file growing without limit.
 
-## End Every File With a Newline
-
-Every file you write or edit ends with exactly one newline. No missing final newline, no extra blank line at the end. `gofmt` writes exactly one: run the formatter and keep its output.
-
 ## Common Mistakes
 
 - Shortening variable names to save typing — names must describe meaning.
-- Assigning inside an `if`/`switch` condition (`if x := ...; ...`) — assign first, then check.
+- Assigning inside an `if`/`switch` condition (`if x := ...; ...`) — assign first, then check (comma-ok forms excepted).
 - Putting the happy path in an `if` branch and the error in `else` — check the error first, happy path flows down the left margin.
 - Returning `err` bare or wrapping with `%v` — always `fmt.Errorf("context: %w", err)`.
 - Nesting function calls (`outer(inner(...))`) — assign intermediates to named variables first (exceptions: `fmt.Errorf`, a single operation like `len(s)`).
-- Hand-rolling a slice/map helper (filter, dedup, flatten) when `lo` already provides it — prefer `lo.Filter`, `lo.UniqBy`, `lo.FlatMap`, `lo.FilterMap`.
-- Adding a dependency that duplicates stdlib (e.g. using `lo` when `strings`/`slices`/`maps` already covers it).
+- Hand-rolling a slice/map helper (filter, dedup, flatten) when `lo` is already a dependency — prefer `lo.Filter`, `lo.UniqBy`, `lo.FlatMap`, `lo.FilterMap`.
+- Adding a dependency for one helper, or one that duplicates stdlib (e.g. using `lo` when `strings`/`slices`/`maps` already covers it).
 - Returning pointers for data structures and configs when a value would do.
 - Running logical steps together with no blank-line separation — use a blank line between distinct blocks.
-- Squeezing a multi-argument call onto one long line — split it one argument per line when it doesn't read clearly inline.
-- Splitting two- or three-argument calls one argument per line — split only 4+ argument or over-long calls.
+- Squeezing a call with 4+ arguments, or an over-long call, onto one line — split it one argument per line.
+- Splitting two- or three-argument calls that fit one argument per line — split only 4+ argument or over-long calls.
 - `queue.NewQueue()` or `http.HTTPClient()` — the package name is already at the call site.
 - `GetStatusName()` — drop the `Get`; keep `Is`/`Has`/`Can` on boolean predicates.
 - A real enum value at iota 0 — start with `StatusUnknown` so the zero value means unset.

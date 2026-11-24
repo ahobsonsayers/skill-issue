@@ -1,10 +1,10 @@
 # GitHub Actions workflows
 
-Workflow YAML must match these conventions. Apply to all new and edited `.github/workflows/*.yml` / `*.yaml` files; flag violations when reviewing.
+Apply to all new and edited `.github/workflows/*.yml` / `*.yaml` files; flag violations when reviewing.
 
 Do not apply to other YAML files (docker-compose, Helm, etc.) or third-party reusable workflows you don't own.
 
-Contents: permissions, step IDs, set-before-export, job and step field order, hyphenated IDs, unquoted values, `run:` hygiene, `GITHUB_OUTPUT`, artifact names, common mistakes.
+Contents: permissions, step IDs, job and step field order, hyphenated IDs, unquoted values, `run:` hygiene, exporting values, artifact names, common mistakes.
 
 ## Top-Level Permissions
 
@@ -60,39 +60,32 @@ Give a step an `id:` only if something later references it (`steps.<id>.outputs.
   run: make build
 ```
 
-## Set Version Before Export
-
-In a `run:` step, compute/assign a value first, then export it to `$GITHUB_ENV` (or `$GITHUB_OUTPUT`) as the final line. Keep the export step trivial — one echo:
-
-```yaml
-# good
-- run: |
-    VERSION="1.2.3"
-    echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-
-# bad — literal inlined into export
-- run: echo "VERSION=1.2.3" >> "$GITHUB_ENV"
-```
-
 ## Job Field Ordering
 
-Every job must have `name:` and it must be the first field:
+Every job must have `name:` and it must be the first field. Other fields follow in this order, omitting what does not apply:
+
+```
+name → needs → if → runs-on → permissions → env → steps
+```
 
 ```yaml
 # good
 jobs:
   build:
     name: Build
+    needs: lint
     runs-on: ubuntu-latest
     steps:
-      - run: make build
+      - name: Build
+        run: make build
 
 # bad — missing name
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - run: make build
+      - name: Build
+        run: make build
 
 # bad — name not first
 jobs:
@@ -107,10 +100,10 @@ jobs:
 Steps use a fixed field order. This order is mandatory; any field present must appear in this position, no exceptions:
 
 ```
-name → id → uses → with → run → env
+name → id → if → uses → with → run → shell → working-directory → env → timeout-minutes
 ```
 
-`name:` is always first when present. `id:` always follows `name:` and precedes `uses:`. Never put `id:` before `name:` — if the step has both, `name:` is first, full stop.
+Any other field (`continue-on-error`, ...) goes last. `name:` is always first. `id:` always follows `name:` and precedes `uses:`. Never put `id:` before `name:`.
 
 ```yaml
 # good
@@ -126,11 +119,11 @@ name → id → uses → with → run → env
     MODE: release
 ```
 
-`uses:` and `run:` never appear in the same step. Omit fields that don't apply, but keep the remaining ones in this exact order.
+`uses:` and `run:` never appear in the same step. Every step has a `name:`, phrased as a verb-noun (`Get release label`, `Checkout code`, `Setup buildx`). A step `id:` is the same words, hyphenated: `get-release-label`. Rename IDs and their `steps.<id>` references together.
 
 ## Hyphenated IDs and Contexts
 
-User-defined identifiers (step IDs, `inputs.*`, `outputs.*`, `vars.*`) use hyphens, not underscores. Built-in GitHub contexts (`github.*`, `env.*`, `matrix.*`, `secrets.*`) keep their native names.
+User-defined identifiers (step IDs, `inputs.*`, `outputs.*`) use hyphens, not underscores. Built-in GitHub contexts (`github.*`, `env.*`, `matrix.*`, `secrets.*`) keep their native names. Repository variable and secret names (`vars.*`, `secrets.*`) allow only letters, digits and `_`, so they stay as they are.
 
 ```yaml
 # good
@@ -182,50 +175,65 @@ Never put `${{ }}` inside `run:`. Bind context values via `env:` instead:
 
 ```yaml
 # good
-- name: Tag
+- name: Print tag
   env:
     TAG: ${{ inputs.tag-name }}
   run: echo "$TAG"
 
 # bad
-- name: Tag
+- name: Print tag
   run: echo "${{ inputs.tag-name }}"
 ```
 
-### No for Loops
+### Multiline Command Substitution
 
-Use `while read -r` over newline-delimited input, never `for`:
+When `$(...)` does not fit on one line, put the brackets on their own lines, indent the command one level, and put one argument per line, each ending in `\`. Do not forget the `\`: without it the next line runs as a separate command.
 
 ```yaml
 # good
-- run: |
+- name: Build image
+  run: |
+    IMAGE=$(
+      uv run --script scripts/build.py \
+        jobs/api \
+        jobs/api/config.json
+    )
+    echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+
+# bad — the command starts on the bracket line
+- name: Build image
+  run: |
+    IMAGE=$(uv run --script scripts/build.py \
+      jobs/api jobs/api/config.json)
+```
+
+### No for Loops, No Bash Arrays
+
+`for item in $(cmd)` splits on any whitespace, and arrays (`arr=(...)`) are easy to get wrong. For a fixed list, use a job `matrix`. For command output, use `while read -r` with process substitution:
+
+```yaml
+# good
+- name: Print job IDs
+  run: |
     while read -r item; do
       echo "$item"
-    done <<< "$(printf "JOB-001\nJOB-002\nJOB-003")"
+    done < <(jq -r '.jobs[].id' jobs.json)
 
 # bad
-- run: |
+- name: Print job IDs
+  run: |
     for item in JOB-001 JOB-002 JOB-003; do
       echo "$item"
     done
-```
-
-### No Bash Arrays
-
-No `arr=(...)`. Use newline-delimited input with `while read`:
-
-```yaml
-# good
-- run: |
-    while read -r item; do
-      echo "$item"
-    done <<< "$(echo -e "JOB-001\nJOB-002\nJOB-003")"
 
 # bad
-- run: |
+- name: Print job IDs
+  run: |
     items=(JOB-001 JOB-002 JOB-003)
     echo "${items[@]}"
 ```
+
+Do not feed the loop with `<<< "$(cmd)"`: empty output still runs the body once, with an empty item.
 
 ### No ${VAR} Braces
 
@@ -233,19 +241,50 @@ Use `$VAR` unless a suffix/prefix makes braces genuinely needed:
 
 ```yaml
 # good
-- run: echo "$HOME"
+- name: Print home
+  run: echo "$HOME"
 
 # bad
-- run: echo "${HOME}"
+- name: Print home
+  run: echo "${HOME}"
 ```
 
-### Heredoc for Multi-line GITHUB_OUTPUT
+## Assign Before Export
+
+Compute and assign the value first, then export it to `$GITHUB_OUTPUT` (or `$GITHUB_ENV`) on the last line with one simple `echo`. Never inline a literal or a transformation inside the export line:
+
+```yaml
+# good — compute, then export
+- name: Get release label
+  id: get-release-label
+  run: |
+    LABEL="release-$(echo "$SERVICE_NAME" | tr '/:.' '---')"
+    echo "label=$LABEL" >> "$GITHUB_OUTPUT"
+
+# good
+- name: Set version
+  run: |
+    VERSION="1.2.3"
+    echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+# bad — transformation inline in the export line
+- name: Get release label
+  id: get-release-label
+  run: echo "label=release-$(echo "$SERVICE_NAME" | tr '/:.' '---')" >> "$GITHUB_OUTPUT"
+
+# bad — literal inlined into export
+- name: Set version
+  run: echo "VERSION=1.2.3" >> "$GITHUB_ENV"
+```
+
+### Multi-line values
 
 For multi-line or complex outputs, use a heredoc delimiter. If the content can come from outside the workflow, use a random delimiter (e.g. `ghadelimiter_$(uuidgen)`) so the content cannot end the block early:
 
 ```yaml
 # good
-- run: |
+- name: Write result
+  run: |
     {
       echo "result<<EOF"
       echo "line one"
@@ -254,60 +293,26 @@ For multi-line or complex outputs, use a heredoc delimiter. If the content can c
     } >> "$GITHUB_OUTPUT"
 
 # bad — single-line for multi-line content
-- run: echo "result=line one" >> $GITHUB_OUTPUT
-```
-
-## Single-line GITHUB_OUTPUT
-
-Assign first, then a simple echo. Never inline transformations inside the `echo` that writes to `$GITHUB_OUTPUT`:
-
-```yaml
-# good — compute, then output
-- id: get-release-label
-  run: |
-    LABEL="release-$(echo "$SERVICE_NAME" | tr '/:.' '---')"
-    echo "label=$LABEL" >> "$GITHUB_OUTPUT"
-
-# bad — transformation inline in the output line
-- id: get-release-label
-  run: echo "label=release-$(echo "$SERVICE_NAME" | tr '/:.' '---')" >> "$GITHUB_OUTPUT"
-```
-
-## Step IDs Are Verb-Noun
-
-Step IDs follow `verb-noun` naming (`checkout-code`, `get-digests`, `setup-buildx`), and every step has a `name:` phrased the same way (`Get release label` → `id: get-release-label`). Rename IDs and their `steps.<id>` references together:
-
-```yaml
-# good
-- name: Get release label
-  id: get-release-label
-  run: |
-    LABEL="release-$(echo "$SERVICE_NAME" | tr '/:.' '---')"
-    echo "label=$LABEL" >> "$GITHUB_OUTPUT"
-
-# bad — noun-only id, no name
-- id: release-label
-  run: ...
+- name: Write result
+  run: echo "result=line one" >> $GITHUB_OUTPUT
 ```
 
 ## Artifact Names in Reusable Workflows
 
-Artifacts are scoped to the workflow RUN, not to a reusable-workflow call. If a reusable workflow writes artifacts that it (or its consumer jobs) reads back within the same run, and the caller may invoke it more than once per run, the artifact names MUST be namespaced per call — e.g. derive a prefix from a required input (`service-name`) and use it on both the write and read sides. A hardcoded name like `build` collides across calls (last-writer-wins on same matrix keys).
-
-## End Every File With a Newline
-
-Every file you write or edit ends with exactly one newline. No missing final newline, no extra blank line at the end. No formatter covers workflow YAML: check it yourself before saving.
+Artifacts are scoped to the workflow RUN, not to a reusable-workflow call. If a reusable workflow writes artifacts that it (or its consumer jobs) reads back within the same run, and the caller may invoke it more than once per run, the artifact names MUST be namespaced per call — e.g. derive a prefix from a required input (`service-name`) and use it on both the write and read sides. With `actions/upload-artifact@v4` and later, artifacts are immutable, so a hardcoded name like `build` makes the second upload fail with a conflict.
 
 ## Common Mistakes
 
 - Repeating `permissions:` on every job — declare once at workflow top level; per-job only for genuinely different scopes.
 - Adding `id:` to steps nothing references — `id:` is for consumed outputs only, not a label.
-- Exporting literals straight to `$GITHUB_ENV` — assign first, export last.
-- Putting `uses:` before `id:` — fixed order is `name` → `id` → `uses` → `with` → `run` → `env`.
-- Omitting `name:` on a job — every job must have one, first.
-- Using `inputs.tag_name` or `id: build_jobs_api` — hyphens, not underscores (built-in `github.*`/`secrets.*`/`env.*`/`matrix.*` are exempt).
+- Exporting literals or inline transformations straight to `$GITHUB_ENV` / `$GITHUB_OUTPUT` — assign first, export last.
+- Putting `uses:` before `id:` — fixed order is `name` → `id` → `if` → `uses` → `with` → `run` → `shell` → `working-directory` → `env` → `timeout-minutes`.
+- Omitting `name:` on a job or step — every job and step has one, first.
+- Using `inputs.tag_name` or `id: build_jobs_api` — hyphens, not underscores (built-in `github.*`/`secrets.*`/`env.*`/`matrix.*` and `vars.*` are exempt).
 - Quoting scalars that don't need it — `runs-on: ubuntu-latest`, not `'ubuntu-latest'`.
 - Inline `${{ }}` in `run:` — bind to `env:` and reference `$VAR`.
-- `for` loops or `arr=(...)` arrays in `run:` — use `while read -r` over newline-delimited input.
+- `for` loops or `arr=(...)` arrays in `run:` — use a `matrix` for fixed lists, `while read -r ... done < <(cmd)` for command output.
+- `VAR=$(command \` with the arguments after the bracket: put `$(` and `)` on their own lines, one argument per line.
 - `${VAR}` when `$VAR` suffices — drop braces unless needed for disambiguation.
 - Single-line `echo "key=value" >> $GITHUB_OUTPUT` for multi-line values — use heredoc.
+- A hardcoded artifact name in a reusable workflow that can be called twice — namespace it per call.

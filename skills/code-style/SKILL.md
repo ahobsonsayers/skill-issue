@@ -5,7 +5,7 @@ description: Use when writing, editing, or reviewing code in any language, or ch
 
 # Code Style
 
-For Python, Go, or GitHub Actions, read the matching reference below. For any other language, skip the table and apply the rules on this page (no new reference files — add one only when a language keeps needing corrections).
+For Python, Go, or GitHub Actions, read the matching reference below. For any other language, apply the rules on this page.
 
 | Code | Read |
 | ---- | ---- |
@@ -13,13 +13,13 @@ For Python, Go, or GitHub Actions, read the matching reference below. For any ot
 | Go (`.go`) | [references/go.md](references/go.md) |
 | GitHub Actions (`.github/workflows/*.yml`, `*.yaml`) | [references/github-actions.md](references/github-actions.md) |
 
-A project's own linter config or `AGENTS.md` wins on conflict. Leave generated and third-party code alone.
+A project's own linter config or `AGENTS.md` wins on conflict, and so does an explicit user request for another style. A language reference wins over this page when it is stricter. Leave generated and third-party code alone.
 
 ## All languages
 
 Readability and simplicity over concision. Prefer more lines that are easy to read over fewer lines that are dense.
 
-- **Assign, then use.** Put a computed value in a named variable first, then pass the variable. Do not build it inline inside a call or chain calls. This is a strong default, not a hard rule: skip it when the value is already a plain name or literal.
+- **Assign, then use.** Put a computed value in a named variable first, then pass the variable. Do not build it inline inside a call or chain calls. This is a strong default: skip it when the value is already a plain name or literal. The Python and Go references make it a hard rule.
 
 ```text
 # Do
@@ -32,11 +32,11 @@ job = submit_job(queue, estimate_timeout(payload))
 
 ## End Every File With a Newline
 
-Every file you write or edit ends with exactly one newline. No missing final newline, no extra blank line at the end. The formatters add it — run the formatter (`ruff format`, `gofmt`) and keep its output.
+Every file you write or edit ends with exactly one newline. No missing final newline, no extra blank line at the end. Formatters add it: run the formatter (`ruff format`, `gofmt`) and keep its output. No formatter covers workflow YAML or Markdown, so check those yourself before saving.
 
 ## Never Nest — Return Early
 
-The core rule, any language. Don't bury logic inside nested guards. Check the fast path or error first, return immediately, and keep the happy path flat at the outermost indentation. When a guard would wrap another guard, flatten it into sequential checks with early returns.
+Don't wrap a guard inside another guard. Check the fast path or error first, return immediately (or `continue` inside a loop), and keep the happy path at the outermost indentation. When a guard would wrap another guard, flatten it into sequential checks. A loop body with one guard is fine.
 
 ```go
 // bad — nesting inside the guard
@@ -69,3 +69,4 @@ Applies to every language, before any per-language reference. A comment earns it
 - One line, two only when the second carries a new fact. Natural developer voice, sentence case, never ALL CAPS.
 - Keep real information: workarounds, security notes, protocol rules, edge cases, licensing.
 - When editing code, remove slop comments in what you touch; never delete comments that carry real information.
+- No file or package preamble comments or module docstrings: code documents itself. Design and usage context belongs in a README or the docs of a specific symbol.
