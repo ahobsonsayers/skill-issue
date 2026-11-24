@@ -93,7 +93,7 @@ The Scope slot of the reviewer prompt is a list of paths, never a phrase like "t
 
 - Files: `git diff $(git merge-base HEAD <default>) -- <files>`. If that is empty, put "none: review these files whole: <files>" in the Diff slot, and keep it for every round.
 - Commits: `git diff <oldest commit>^`, for example `git diff HEAD~3` for the last 3 commits. If later commits or uncommitted changes exist, this diff includes them: ask the user whether to include them. If not, use `git diff <oldest commit>^ <newest commit>`.
-- A branch or PR: you edit the working tree, so the branch must be checked out. If it is not, ask before you run `git switch <branch>` or `gh pr checkout <pr>`. With uncommitted changes, do not check out: ask the user to commit or stash them, then stop. Diff: rule 3. The base is the default branch, or `origin/<baseRefName>` for a PR.
+- A branch or PR: you edit the working tree, so the branch must be checked out. If it is not, ask before you run `git switch <branch>` or `gh pr checkout <pr>`. With uncommitted changes, do not check out: ask the user to commit or stash them, then stop. Diff: rule 4. The base is the default branch, or `origin/<baseRefName>` for a PR.
 
 For a PR, first run `gh pr view <pr> --json number,title,body,headRefName,baseRefName` and `git fetch origin <baseRefName>`.
 
@@ -122,7 +122,7 @@ Example: your receipt says "1: fixed (README.md)" and "2: fixed (test_jobs.py)".
 
 A round that fixed nothing but declined a finding still gets the next review: the reviewer answers the decline there. Its Scope is the declined finding's file, and its Diff is `git diff HEAD -- <that file>`; when that is empty, use "none: review this file whole: <file>".
 
-The diff command of a fix round must include the uncommitted fixes: if it has a file filter, an end commit or no diff, also give `git diff HEAD`.
+The diff command of a fix round must include the uncommitted fixes: if it has a file filter, an end commit or no diff, list `git diff HEAD -- <the receipt's files>` in the Diff slot as well. Neither command replaces the other.
 
 Resolve the scope once per round and treat it as fixed for that round.
 
@@ -148,7 +148,7 @@ If none exist, write "Unknown. Infer it from the diff."
 
 Dispatch one fresh subagent with this prompt. Fill in the `<slots>` and copy the rest word for word.
 
-Preflight: run the diff command with `--stat`. If it is empty, the scope holds no changes: do not dispatch, unless a declined finding waits for an answer. For that pass, use the "none: review this file whole" diff instead.
+Preflight: run the diff command with `--stat`. If it is empty and no file in scope is untracked (`git ls-files --others --exclude-standard -- <paths>`), the scope holds no changes: do not dispatch, unless a declined finding waits for an answer or the Diff slot is already a "none: review ... whole" form. For a declined finding, use the "none: review this file whole" diff.
 
 ~~~text
 Review a code change. Report only: do not edit files, commit, stash or switch branches. Never modify a file, not even temporarily (no inverting a condition to test it). Read, grep and run the existing tests only.
@@ -267,7 +267,7 @@ Print the findings in your own message text, before you fix anything. The owner 
 | "the docs say Y" | open the file and quote the line |
 | "this breaks the contract" | quote the contract line from the spec or AGENTS.md and name the input that breaks it |
 | "this branch is wrong" but the code marks it deliberate | quote the marker (a `skip`, an "on purpose" comment, a guard with a reason next to it) and drop the finding |
-| "this new logic has no test" | invert one condition the change adds, run the suite, restore the file; a mutation that stays green is the finding |
+| "this new logic has no test" | invert one condition the change adds, run the suite, then undo the edit by hand (never `git checkout`, `git restore` or `git stash`: they wipe uncommitted work); a mutation that stays green is the finding |
 
 The check decides:
 
