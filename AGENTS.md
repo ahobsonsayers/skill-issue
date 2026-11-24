@@ -47,6 +47,7 @@ It holds symlinks to `skills/*/`, managed by `task`. Edits there are overwritten
 - Add a `Common Mistakes` bullet each time you correct the agent. Record only durable, generalizable lessons.
 - A working, verified skill beats convention.
 - Env-var skills: declare vars in a `| Variable | Required | Secret | Purpose |` table, run a presence-only preflight (`[ -z "${!v}" ]`), and never read, echo, print, or log secret values (use `$VAR` only). See [skill-env-config](skills/skill-env-config/SKILL.md).
+- Skills are self-contained. Repeating a rule that another skill also states is fine. Defer to another skill only through an explicit cross-reference written in the skill.
 - Link other skills with relative links: `[name](../name/SKILL.md)`. For a skill installed separately, note the dependency and its owner in the dependent skill. Do not vendor it.
 
 Spec: <https://agentskills.io/specification>. Best practices: <https://agentskills.io/skill-creation/best-practices>.
