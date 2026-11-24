@@ -1,12 +1,12 @@
 # Go
 
-Apply to all new and edited Go code; flag violations when reviewing.
+Apply to all new and edited Go code; flag violations when reviewing. Also follow the final newline, comment and early-return rules in [SKILL.md](../SKILL.md).
 
 Contents: names, constructors, inline assignment, error handling (`%w`, error-first, sentinels), whitespace, long calls, nested calls, enums, interfaces, comments, libraries, values vs pointers, minimalism, common mistakes.
 
 ## Descriptive Variable Names
 
-Never use single- or two-letter variable names (`c`, `r`, `q`, `id`) for locals. Use names that describe the value: `jobBytes`, `queueData`, `jobJSON`, `jobID`, `request`, `response`, `client`, `report`, `jobs`, `query`.
+Never use single- or two-letter variable names (`c`, `r`, `q`, `id`) for locals and closure parameters. Use names that describe the value: `jobBytes`, `queueData`, `jobJSON`, `jobID`, `request`, `response`, `client`, `report`, `jobs`, `query`.
 
 Exceptions: `ok` in the comma-ok forms (see Inline Assignment), and method receivers. A receiver uses a short name: one letter (or two/three only when one letter clashes). Use the first letter of the main noun in the type name (e.g. `*Queue` → `q`, `*Job` → `j`, `*Client` → `c`). Receivers are not locals; they repeat on every method of the type, so brevity is idiomatic.
 
@@ -84,7 +84,7 @@ run(job, timeout)
 
 ## Wrap Errors with %w
 
-Never `return err` bare after a failed call; never format errors with `%v`. Always wrap with `fmt.Errorf` and the `%w` verb to preserve the error chain. Passing a callee's results straight through is fine: `return json.Marshal(data)`, `return printJSON(job)`.
+Never `return err` bare after a failed call; never format errors with `%v`. Always wrap with `fmt.Errorf` and the `%w` verb to preserve the error chain. Passing a callee's results straight through is fine: `return json.Marshal(data)`, `return printJSON(job)`. Wrapping a sentinel with a reason is fine too: `fmt.Errorf("%w: queue is empty", ErrInvalid)`.
 
 ```go
 // bad
@@ -126,7 +126,7 @@ Reserve blank lines for top-level steps (build client / fetch / JSON-check / ren
 
 ## Split Long Calls Across Lines
 
-Split a call over multiple lines, one argument per line, only when it has 4+ arguments or does not fit within about 100 characters. Two- and three-argument calls that fit stay inline — one-per-line splitting of short calls is noise, not clarity. `gofmt` does not do this for you; split by hand, each argument on its own line with a trailing comma:
+Split a call or a function signature over multiple lines, one argument or parameter per line, only when it has 4+ arguments or does not fit within about 100 characters. Two- and three-argument calls that fit stay inline — one-per-line splitting of short calls is noise, not clarity. `gofmt` does not do this for you; split by hand, each argument on its own line with a trailing comma:
 
 ```go
 // good

@@ -1,6 +1,6 @@
 # GitHub Actions workflows
 
-Apply to all new and edited `.github/workflows/*.yml` / `*.yaml` files; flag violations when reviewing.
+Apply to all new and edited `.github/workflows/*.yml` / `*.yaml` files; flag violations when reviewing. Also follow the final newline and comment rules in [SKILL.md](../SKILL.md).
 
 Do not apply to other YAML files (docker-compose, Helm, etc.) or third-party reusable workflows you don't own.
 
@@ -35,7 +35,7 @@ jobs:
       packages: write
 ```
 
-Add `permissions:` inside a single job only when that job genuinely needs different (typically narrower) scopes than the rest.
+Add `permissions:` inside a single job only when that job genuinely needs different (typically narrower) scopes than the rest. A job-level block replaces the top-level one, so list every scope that job needs, including `contents: read`.
 
 ## Step IDs Only When Referenced
 
@@ -233,7 +233,7 @@ When `$(...)` does not fit on one line, put the brackets on their own lines, ind
     echo "${items[@]}"
 ```
 
-Do not feed the loop with `<<< "$(cmd)"`: empty output still runs the body once, with an empty item.
+To loop over the lines of a file, redirect it: `done < jobs.txt`. Do not feed the loop with `<<< "$(cmd)"`: empty output still runs the body once, with an empty item.
 
 ### No ${VAR} Braces
 

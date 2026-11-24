@@ -1,10 +1,10 @@
 # Python
 
-Apply to all new and edited Python code; flag violations when reviewing.
+Apply to all new and edited Python code; flag violations when reviewing. Also follow the final newline, comment and early-return rules in [SKILL.md](../SKILL.md).
 
 ## Split brackets: add a trailing comma
 
-Always one line, or one item per line. If everything fits on one line, keep it on one line: do not split a short call and add a trailing comma. Never the middle form: opening bracket, all items packed on one indented line, closing bracket. `ruff format` keeps the middle form when it fits within the line width, so fix it by hand. If the items do not fit on one line, add a trailing comma after the last item, then run the formatter (`ruff format`). The trailing comma makes the formatter put one item per line.
+Always one line, or one item per line. If everything fits on one line, keep it on one line: do not split a short call and add a trailing comma. Never the middle form: opening bracket, all items packed on one indented line, closing bracket. A single item on its own line between the brackets is already one item per line. `ruff format` keeps the middle form when it fits within the line width, so fix it by hand. If the items do not fit on one line, add a trailing comma after the last item, then run the formatter (`ruff format`). The trailing comma makes the formatter put one item per line.
 
 ```python
 # Bad
@@ -77,7 +77,7 @@ queue_path = Path(queue_name)
 queue_dir = queue_path.resolve()
 ```
 
-Exceptions: a constructor passed as an argument (next section), `raise JobError(...)`, and one built-in such as `len(x)` or `str(x)` passed as an argument. A method called on a constructor result is still a chain.
+Exceptions: a constructor passed as an argument (next section), `raise JobError(...)`, and one built-in such as `len(x)` or `str(x)` passed as an argument. A method called on a constructor result is still a chain. A method called on a name or attribute, such as `os.environ.get(key)`, is not a chain: a chain is a call on the result of another call.
 
 Do not define a function inside a function. Move it to module level and pass what it needs as arguments (`threading.Thread(target=run_worker, args=(queue,))`). A decorator's inner wrapper is the one exception.
 
