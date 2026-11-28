@@ -1,17 +1,18 @@
 ---
 name: code-style
-description: Use when writing, editing, or reviewing code in any language, or checking style, naming, formatting, comments, error handling, nesting, or structure. Per-language references exist for Python, Go, and GitHub Actions workflows.
+description: Use when writing, editing, or reviewing code in any language, or checking style, naming, formatting, comments, error handling, nesting, or structure. Per-language references exist for Python, Go, GitHub Actions workflows and Docker Compose files.
 ---
 
 # Code Style
 
-For Python, Go, or GitHub Actions, read the matching reference below. For any other language, apply the rules on this page.
+For Python, Go, GitHub Actions or Docker Compose, read the matching reference below. For any other language, apply the rules on this page.
 
 | Code | Read |
 | ---- | ---- |
 | Python (`.py`) | [references/python.md](references/python.md) |
 | Go (`.go`) | [references/go.md](references/go.md) |
 | GitHub Actions (`.github/workflows/*.yml`, `*.yaml`) | [references/github-actions.md](references/github-actions.md) |
+| Docker Compose (`compose.yaml`) | [references/docker-compose.md](references/docker-compose.md) |
 
 A project's own linter config or `AGENTS.md` wins on conflict, and so does an explicit user request for another style. A language reference wins over this page when it is stricter. Leave generated and third-party code alone.
 
