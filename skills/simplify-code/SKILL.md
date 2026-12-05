@@ -46,7 +46,7 @@ Skip the simplification (not the comment pass) when:
 1. Find the code in scope.
 2. Run the tests for a baseline. Find the command in `AGENTS.md`, the README, a `Taskfile`/`Makefile`, or CI config. If there are no tests, use the project's linter or build. If there is no check at all, tell the user. If the baseline already fails, say so and stop.
 3. Before changing or removing anything, find out why it exists: what calls it, what edge cases it handles, whether an old constraint still applies (Chesterton's Fence). If unclear, read more context first.
-4. Make one code simplification at a time (comment deletions are not simplifications). Run tests after each. If they fail, undo that change by editing the file back. Never use `git checkout`, `restore`, `stash`, or `reset` to undo: uncommitted work in the tree is the user's. Never commit.
+4. Make one code simplification at a time (leave comments to the comment pass in step 5). Run tests after each. If they fail, undo that change by editing the file back. Never use `git checkout`, `restore`, `stash`, or `reset` to undo: uncommitted work in the tree is the user's. Never commit.
 5. Do the comment pass (below) once, then run the tests once, plus the linter and build if the project has them.
 6. Confirm the result is simpler: fewer branches, less nesting, or fewer concepts to hold in mind, not just different. A longer but flatter version counts.
 7. Report: files changed, test result, and every comment you kept that needs more than two lines or that you were unsure about (write "none" if there are none).
@@ -57,12 +57,13 @@ Do not mix refactoring with feature or bug-fix work.
 
 - No nested ternaries. Use `if`/`else` or `switch`.
 - Remove abstractions that do nothing. Keep helpful abstractions and separation of concerns. Do not merge unrelated concerns to save lines.
+- Comments: shorten them. Keep the fact, cut every word it does not need.
 
 ## Comments
 
 The comment pass runs even when the code is clean. Review the comments on the lines in the diff of each file in scope, including trailing comments. For new files and files the user named, review the whole file. Include Dockerfiles and config files. A moved or renamed file, or code moved into a new file, is not new code: leave its existing comments alone and review only lines the author really added.
 
-Default is **keep**. Comments are the author's, and a reader finds them useful more often than not. Delete only these kinds: step labels, banner separators, ALL CAPS shouting, package justifications, history ("previously X"), comments that are wrong or stale, and pure echoes of the next line (`# increment i`, `# loop over users`).
+Default is **keep**, then shorten. Comments are the author's, and a reader finds them useful more often than not. Delete only these kinds: step labels, banner separators, ALL CAPS shouting, package justifications, history ("previously X"), comments that are wrong or stale, and pure echoes of the next line (`# increment i`, `# loop over users`).
 
 Always keep:
 - A non-obvious constraint, workaround, security note, protocol rule, or trap.
@@ -80,7 +81,9 @@ Never delete these, even though they look like comments:
 
 When unsure, keep it. If you want to delete a comment that is not clearly in the delete list above, keep it and mention it in the report instead.
 
-Write new comments as one line. Use two only when the second carries a new fact. Never shorten or merge an existing non-docstring comment you are keeping. If a real constraint needs more, keep it and tell the user. Do not move it to another file.
+Write new comments as one line. Use two only when the second carries a new fact. Shorten an existing comment that runs longer than its fact, even when you keep it. Keep the fact and cut the words. Never merge two separate facts into one dense line. If a real constraint needs more, keep it and tell the user. Do not move it to another file.
+
+Write short simple sentences. Never use semicolons or em or en dashes in a comment. Split a long sentence into two instead.
 
 State the present constraint, never the rejected alternative. Write "must preserve submission order: workers assume FIFO", not "previously X" or "we chose A over B". Delete rejected alternatives, and offer to move them to a decision doc (`AGENTS.md`).
 
@@ -89,7 +92,7 @@ State the present constraint, never the rejected alternative. Write "must preser
 - A simplification needs test changes to pass. You likely changed behavior.
 - The "simplified" code is longer or harder to follow.
 - You rename to match your taste, not project convention.
-- You change blank lines, spacing, or comment wording that the formatter accepts. Those are the author's style.
+- You change blank lines or spacing that the formatter accepts. Those are the author's style.
 - You delete a short, accurate comment only because it restates the code or the name. Leave it unless it is wrong, stale, history, banner noise, or a pure echo of the next line.
 - You delete many comments in one pass. A large comment deletion count means you are being too aggressive: re-read each one against "Always keep".
 - The "simplified" version is harder to read for the author or reviewer, even if it is shorter.
