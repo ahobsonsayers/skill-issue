@@ -40,7 +40,7 @@ Every file you write or edit ends with exactly one newline. No missing final new
 Don't wrap a guard inside another guard. Check the fast path or error first, return immediately (or `continue` inside a loop), and keep the happy path at the outermost indentation. When a guard would wrap another guard, flatten it into sequential checks. A loop body with one guard is fine.
 
 ```go
-// bad — nesting inside the guard
+// bad: nesting inside the guard
 if job.Failed {
 	err := retryJob(job)
 	if err != nil {
@@ -48,7 +48,7 @@ if job.Failed {
 	}
 }
 
-// good — early return, flat happy path
+// good: early return, flat happy path
 if !job.Failed {
 	return nil
 }
@@ -70,4 +70,5 @@ Applies to every language, before any per-language reference. A comment earns it
 - One line, two only when the second carries a new fact. Natural developer voice, sentence case, never ALL CAPS.
 - Keep real information: workarounds, security notes, protocol rules, edge cases, licensing.
 - When editing code, remove slop comments in what you touch; never delete comments that carry real information.
+- Short simple sentences. No semicolons and no em or en dashes. Cut a comment down to the fact it carries, and split it into two short sentences rather than one long one.
 - No file or package preamble comments or module docstrings: code documents itself. Design and usage context belongs in a README or the docs of a specific symbol.
