@@ -1,6 +1,6 @@
 ---
 name: improve-writing
-description: Use when the user asks to improve, tighten, polish or lightly edit writing, such as splitting long sentences, cutting repetition and wordiness, or fixing errors, all while keeping the author's voice and every point. For errors only, use proofread instead. Even if they just say "make this better" or "clean this up."
+description: Use when the user asks to improve, tighten, polish or lightly edit writing, such as splitting sentences that need a second read, cutting repetition and wordiness, or fixing errors, all while keeping the author's voice and every point. For errors only, use proofread instead. Even if they just say "make this better" or "clean this up."
 keywords: [improve writing, edit, tighten, polish, clarity, concision, sentence splitting, repetition, active voice, readability]
 ---
 
@@ -28,7 +28,7 @@ When the user asks what changed, or to see the changes ("show me what's changed"
 
 The author reads your version next to their own. They should recognise their own writing in it and notice only that it reads easier.
 
-- Make the smallest change that fixes the problem. A sentence that is already clear, under 25 words, carrying no more than three ideas and no repetition, filler or padding stays as it is, even if you would word it differently.
+- Make the smallest change that fixes the problem. A sentence you can read once and follow stays as it is, however long and however many ideas it carries, unless it repeats itself or carries filler.
 - If a rewritten sentence is not clearer than the original, restore the original.
 - If the result reads like a different writer, it is wrong, even if the English is better.
 
@@ -48,7 +48,7 @@ Only when the user explicitly asks for a different voice ("rewrite this in my st
 Work through the text once, in this order.
 
 1. **Errors.** Fix spelling, punctuation and grammar fully, the way the [proofread](../proofread/SKILL.md) skill does. Read that skill when a fix is not obvious.
-2. **Long sentences.** Split any sentence that carries more than two or three ideas, or runs past about 25 words, unless a requested voice sample sets the sentence length. Every part of the original meaning must survive the split.
+2. **Long sentences.** Split a sentence only when the reader would have to go back and read it again. Several ideas in one clear sentence are fine, and length is not a reason. A page of short sentences is its own failure, so prefer one clear sentence to two short ones. Typical cases are a run-on where the grammar loses track of the subject, or a clause nested so deep that the subject is lost. When in doubt, leave it. Split at a clause boundary, keep the author's words, and never add a connective or a new subject at the join.
 3. **Repetition.** Delete words and clauses that say the same thing twice. Keep a repeated word that is deliberate emphasis.
 4. **Filler and padding.** Delete words that add nothing ("actually", "basically", "in terms of", "the fact that") and swap padding for the short form: "in order to" to "to", "due to the fact that" to "because", "at this point in time" to "now", "a large number of" to "many", "has the ability to" to "can". Keep hedges and deliberate emphasis (see What never changes).
 5. **Passive voice.** Make it active when the passive hides an actor the text already names, or adds words. Keep the passive when the actor is unknown, obvious or less important than the thing acted on ("the report was published on Monday").
@@ -72,7 +72,7 @@ Work through the text once, in this order.
 - Edit only the text you were given. Never touch the rest of the file or document.
 - Never write a semicolon, em dash or en dash, even where grammar allows one. Split the sentence, or use a comma when it separates items in a list. Replace an en dash in a range with "to". A colon or a hyphen is allowed only where the author already wrote one, except a hyphen that a compound word requires.
 - When the user asks for a specific change ("shorter", "more formal"), that request wins over the defaults above, within the limits set in What never changes. A request to shorten never drops a point, and no request lifts the punctuation ban.
-- When the user comes back with "again", "too much", "less changed" or "it sounds robotic", do a lighter pass: fix errors, split only the longest sentences, and leave every other sentence as the author wrote it.
+- When the user comes back with "again", "too much", "less changed" or "it sounds robotic", do a lighter pass: fix errors, split only where the reader would still go back, and leave every other sentence as the author wrote it.
 - One version only. No alternatives and no notes on what you did.
 - Do not make cosmetic changes to show effort. If you cannot name what got better, change nothing.
 
@@ -89,11 +89,13 @@ Work through the text once, in this order.
 | "This point is weak, I'll drop it" | Dropping a point is a content change. Only true repetition goes. |
 | "I'll add a transition or a closing line" | New content. No. |
 | "I can tighten this sentence" | Keep the tighter version only if it says the same thing. If it changes the rhythm or drops a hedge, keep the original. |
+| "This sentence is over 25 words, it must be split" | Length is not a reason. Read it once. If it follows, leave it. |
 | "I would word this differently" | Different is not better. Change only what is unclear, repetitive or wordy. |
 | "A simpler word loses some nuance" | Then the simple word is wrong. Keep the original. |
 | "I'll show what I changed so they can approve" | Only when they ask, and only as marked-up text. No separate list, no notes. |
 | "The text is already good, but I should change something" | Use the exact no-change line from the output contract. |
-| "Splitting this makes it choppy" | Choppy beats a 40-word sentence. Split it and keep the meaning. |
+| "Short sentences are easier to read" | A run of short sentences is choppy. One clear sentence beats two clipped ones. |
+| "Splitting this makes it choppy" | Choppy is the other failure. Split only when the reader would backtrack, and never into fragments. |
 | "I'll fix the spelling of this URL" | URLs are never edited. |
 
 ## Red flags, stop
@@ -108,7 +110,10 @@ Work through the text once, in this order.
 
 ## Common mistakes
 
-- Splitting every sentence, including short ones. Split only the long ones.
+- Splitting every sentence, including short ones. Split only when the reader would have to go back.
+- Splitting a sentence that reads in one breath because it passed 25 words.
+- Turning one clear sentence into a run of short ones. Short is not the same as clear.
+- Adding "then", "there" or a new subject to bridge a split. Keep the author's words.
 - Inventing an actor to make a passive active ("the team forgot" when the text never said who forgot).
 - Deleting "very" and "really" everywhere. Sometimes that is the author's emphasis.
 - Converting British spelling to American, or the reverse.
