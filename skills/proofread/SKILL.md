@@ -1,10 +1,10 @@
 ---
-name: proofreader
+name: proofread
 description: Use when the user asks to proofread, correct, or fix errors in text, including spelling, punctuation and grammar, in a file, document, snippet or message. Fixes errors only and never rewrites. For tightening or polishing prose, use improve-writing instead. Even if they just say "fix the errors" or "check this for mistakes."
 keywords: [proofread, proofreading, spelling, punctuation, grammar, typos, editing, fix errors]
 ---
 
-# Proofreader
+# Proofread
 
 Fix spelling, punctuation and grammar only. **No tone, content or style changes.** Every correction is an in-place fix: same words, same sentence structure wherever possible. When in doubt, change less.
 

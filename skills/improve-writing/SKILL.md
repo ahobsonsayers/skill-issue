@@ -1,6 +1,6 @@
 ---
 name: improve-writing
-description: Use when the user asks to improve, tighten, polish or lightly edit writing, such as splitting long sentences, cutting repetition and wordiness, or fixing errors, all while keeping the author's voice and every point. For errors only, use proofreader instead. Even if they just say "make this better" or "clean this up."
+description: Use when the user asks to improve, tighten, polish or lightly edit writing, such as splitting long sentences, cutting repetition and wordiness, or fixing errors, all while keeping the author's voice and every point. For errors only, use proofread instead. Even if they just say "make this better" or "clean this up."
 keywords: [improve writing, edit, tighten, polish, clarity, concision, sentence splitting, repetition, active voice, readability]
 ---
 
@@ -47,7 +47,7 @@ Only when the user explicitly asks for a different voice ("rewrite this in my st
 
 Work through the text once, in this order.
 
-1. **Errors.** Fix spelling, punctuation and grammar fully, the way the [proofreader](../proofreader/SKILL.md) does. Read that skill when a fix is not obvious.
+1. **Errors.** Fix spelling, punctuation and grammar fully, the way the [proofread](../proofread/SKILL.md) skill does. Read that skill when a fix is not obvious.
 2. **Long sentences.** Split any sentence that carries more than two or three ideas, or runs past about 25 words, unless a requested voice sample sets the sentence length. Every part of the original meaning must survive the split.
 3. **Repetition.** Delete words and clauses that say the same thing twice. Keep a repeated word that is deliberate emphasis.
 4. **Filler and padding.** Delete words that add nothing ("actually", "basically", "in terms of", "the fact that") and swap padding for the short form: "in order to" to "to", "due to the fact that" to "because", "at this point in time" to "now", "a large number of" to "many", "has the ability to" to "can". Keep hedges and deliberate emphasis (see What never changes).
