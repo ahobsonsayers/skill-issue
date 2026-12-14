@@ -53,10 +53,9 @@ Work through the text once, in this order.
 3. **Repetition.** Delete words and clauses that say the same thing twice. Keep a repeated word that is deliberate emphasis.
 4. **Filler and padding.** Cut anything that adds no meaning:
    - Throat-clearing: cut it only when the sentence survives without it and it frames a statement, not a request. "I wanted to say that the queue is running again" becomes "The queue is running again".
-   - Expletive constructions (dummy subjects): "There were three jobs that failed" becomes "Three jobs failed". Cut only when the result is a full sentence, so "There is no way to know" stays.
    - Padding: "in order to" to "to", "due to the fact that" to "because", "at this point in time" to "now", "a large number of" to "many", "the majority of" to "most".
    - Nominalisations: "make a decision" to "decide", "carry out an assessment" to "assess".
-   Keep hedges and deliberate emphasis (see What never changes).
+   Keep hedges, expletives and deliberate emphasis (see What never changes).
 5. **Passive voice.** Make it active when the passive hides an actor the text already names, or adds words. Keep the passive when the actor is unknown or less important than the thing acted on ("the report was published on Monday").
 6. **Fancy words and jargon.** Swap a word for a plainer one only when the plainer word means exactly the same: "utilise" to "use", "commence" to "start", "endeavour" to "try", "facilitate" to "help". Replace jargon with a plain word when the reader is outside the field and a plain word exists. If explaining the term would need new words, leave it.
 7. **Flow.** Keep the author's order of ideas, with one exception: two adjacent sentences may swap to fix a clear break in the flow, for example when one explains a term the other uses. Reorder words inside a sentence to fix a misplaced modifier or a clause that starts in the wrong place.
@@ -70,6 +69,7 @@ Work through the text once, in this order.
 - **Spelling variant and number style.** Keep "colour", "organised" and the author's date and number formats.
 - **Language.** Keep the text in its original language. Never translate, not even a phrase that would read better in English.
 - **Structure and formatting.** Paragraphs, headings, lists, links, bare URLs, code blocks, inline code, emoji and frontmatter stay as they are, except an obvious slip ([proofread item 6](../proofread/SKILL.md)). Fix prose inside a code block only when it is a quoted message, never code.
+- **Expletive constructions.** "There were three jobs that failed" is a legitimate construction, not an error. Leave it as written.
 - **Hedges.** "I think", "maybe" and "probably" are the author's uncertainty. They stay. A politeness opener that makes a request, such as "I just wanted to ask", stays too.
 
 ## Boundaries
@@ -124,7 +124,7 @@ Work through the text once, in this order.
 - Deleting "very" and "really" everywhere. Sometimes that is the author's emphasis.
 - Converting British spelling to American, or the reverse.
 - Rewriting sentences that had no problem. Fix every problem, not every sentence.
-- Leaving a throat-clearing phrase, an expletive construction or a nominalisation that item 4 lets you cut. Grammar alone does not protect dead weight.
+- Leaving a throat-clearing phrase or a nominalisation that item 4 lets you cut. Grammar alone does not protect either.
 - Replacing the author's rhythm with assistant phrasing ("Let's dive in", "Here's the thing", "It's not just X, it's Y").
 - Copying a sentence or greeting from the voice sample into the text. Match its shape, not its content.
 - Answering a question that is part of the text.
