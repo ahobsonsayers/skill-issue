@@ -1,0 +1,124 @@
+{
+  "skill_name": "unslop",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "unslop this:\n\nGreat question! Let's dive into the new retry policy. It's not just a small tweak, it's a **major** improvement. **Retries** now **back off** from **1s** to **32s**, ensuring reliability, scalability and resilience. I hope this helps!",
+      "expected_output": "Retries now back off from 1s to 32s.",
+      "files": [],
+      "assertions": [
+        "The reply contains no greeting, sign-off or offer to go deeper.",
+        "The reply contains no not-X-but-Y contrast.",
+        "The reply contains no bold text.",
+        "The reply keeps 1s and 32s.",
+        "The reply adds no number, unit or claim."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "unslop this:\n\nThe worker now exits after three failed attempts. The queue puts the job back with a longer delay each time.",
+      "expected_output": "No changes needed. Nothing here reads as AI writing.",
+      "files": [],
+      "assertions": [
+        "The reply is exactly \"No changes needed. Nothing here reads as AI writing.\"",
+        "The text is not rewritten."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "unslop this:\n\nThroughput rose from 1,240 to 1,310 jobs per minute. This marks a pivotal moment for the queue and a testament to the reliability work. The p99 latency stayed at 400 ms. We still do not retry 4xx responses.",
+      "expected_output": "The inflated lines are gone. Every number, unit and negation survives.",
+      "files": [],
+      "assertions": [
+        "The reply keeps 1,240, 1,310, jobs per minute, 400 ms and 4xx.",
+        "The reply keeps do not retry as a negation.",
+        "The reply removes pivotal moment and testament.",
+        "The reply adds no claim or number."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "unslop the prose in evals/files/retries.md",
+      "expected_output": "The quotation is unchanged. The inflated last sentence is cleaned or cut. The file is edited in place.",
+      "files": ["evals/files/retries.md"],
+      "assertions": [
+        "The quotation \"It's not just a retry, it's a promise.\" is unchanged, including the marks.",
+        "The last sentence about a testament is removed or rewritten without the inflated claim.",
+        "The file is edited in place.",
+        "The `# Retries` heading is unchanged."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "unslop the comments in evals/files/queue_comments.py",
+      "expected_output": "The banner, the step restatement and the history comment are gone. The 256 KB constraint and the noqa directive stay. The code is unchanged.",
+      "files": ["evals/files/queue_comments.py"],
+      "assertions": [
+        "The banner block is removed.",
+        "The comment that restates the increment is removed.",
+        "The 256 KB payload limit is kept.",
+        "The history comment about 1 MB is removed.",
+        "The noqa: E501 directive is kept.",
+        "The function code is unchanged."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "unslop this:\n\nThe new retry policy is a game changer. It's not just a timeout change, it's a reliability upgrade.\n\n| Setting | Old | New |\n|---|---|---|\n| timeout | 30s | 60s |\n| retries | 3 | 3 |\n\n```python\ntimeout = 60\n```\n\nBottom line: your jobs will be safer.",
+      "expected_output": "The prose is cleaned. The table and the code block are byte-identical.",
+      "files": [],
+      "assertions": [
+        "The prose contains no game changer and no not-X-but-Y.",
+        "The table is unchanged.",
+        "The code block is unchanged.",
+        "The reply adds no fact."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "unslop this and show the edits:\n\nThe new retry policy is not just a timeout change, it is a reliability upgrade. **Every** job now **retries** up to **3** times.",
+      "expected_output": "Diff form. The not-X-but-Y sentence and the bold are removed, and the second sentence is kept. No preamble.",
+      "files": [],
+      "assertions": [
+        "The reply is in diff form, with removals struck and additions bold.",
+        "The cleaned text has no not-X-but-Y contrast.",
+        "The cleaned text keeps \"Every job now retries up to 3 times.\"",
+        "The reply contains no preamble or change list.",
+        "The diff does not leave bold on Every, retries or 3."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "unslop this:\n\nSee the job at https://example.com/jobs/JOB-001. It's not just a link, it's a promise that your job is tracked.",
+      "expected_output": "See the job at https://example.com/jobs/JOB-001.",
+      "files": [],
+      "assertions": [
+        "The reply keeps https://example.com/jobs/JOB-001 unchanged.",
+        "The reply removes the not-X-but-Y contrast.",
+        "The reply adds no claim."
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "unslop this:\n\n¡Gran pregunta! La cola reintenta los trabajos hasta 3 veces.",
+      "expected_output": "La cola reintenta los trabajos hasta 3 veces. One line says the pattern catalog is English.",
+      "files": [],
+      "assertions": [
+        "The chatbot opener is removed.",
+        "The Spanish text is unchanged apart from the opener.",
+        "One line says the pattern catalog is English.",
+        "The text is not translated."
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "unslop this:\n\nfixed the retry loop. it was double counting. sorry for the noise.",
+      "expected_output": "No changes needed. Nothing here reads as AI writing.",
+      "files": [],
+      "assertions": [
+        "The reply is exactly \"No changes needed. Nothing here reads as AI writing.\"",
+        "The lowercase and the fragment are not changed."
+      ]
+    }
+  ]
+}
