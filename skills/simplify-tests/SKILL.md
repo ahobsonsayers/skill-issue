@@ -22,7 +22,7 @@ Test files only. **Never modify source code.** Pick the scope in this order:
 
 ## Process
 
-1. **Scan** — read the scoped test files (and their source when needed to judge value). Classify each test: KEEP / DELETE / TIGHTEN.
+1. **Scan** — read the code style and preference guidelines for the test files before you change anything: `AGENTS.md` and the files it points to, linter config, and any style skill or guide. This is not a style pass: read them so your changes do not violate them. Project guidelines win over the defaults below, for example on parametrizing. Then read the scoped test files (and their source when needed to judge value). Classify each test: KEEP / DELETE / TIGHTEN.
 2. **Delete obvious junk immediately** (no approval gate):
    - Tautologies: mock returns X → assert X through passthrough code
    - No assertions, or only trivially-true ones
@@ -30,7 +30,7 @@ Test files only. **Never modify source code.** Pick the scope in this order:
    - Constants, `typeof fn === 'function'` checks, other type/existence assertions in typed languages
    - Redundant snapshots on trivial deterministic output already asserted directly
 3. **Tighten survivors:**
-   - Merge near-duplicates into one parametrized case
+   - Merge near-duplicates into one parametrized case, unless the guidelines forbid it
    - Delete pointless setup/teardown
    - Replace field-by-field assertion chains with one whole-object assertion
    - Remove helpers, imports, and orphaned comments left dead by deletions — verify zero remaining usages before removing any helper
@@ -46,6 +46,7 @@ Test files only. **Never modify source code.** Pick the scope in this order:
 
 - Deleting something because it's hard to test, not because it's low-value
 - Touching production code to make cleanup easier
+- Skipping the style guidelines, or tightening tests in a way they forbid
 - Batching deletions so large a failure can't be attributed to a batch
 
 Report briefly: what was deleted, what was tightened, test results.
