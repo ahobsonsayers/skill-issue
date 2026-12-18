@@ -8,17 +8,22 @@ Contents: permissions, step IDs, job and step field order, hyphenated IDs, unquo
 
 ## Top-Level Permissions
 
-Declare `permissions:` once at workflow top level — it applies to all jobs unless a job overrides it. Never repeat identical `permissions:` blocks per job:
+Declare `permissions:` once at workflow top level with the least scope every job needs, usually `contents: read`. It applies to all jobs unless a job overrides it. Never repeat identical `permissions:` blocks per job:
 
 ```yaml
 # good
 permissions:
   contents: read
-  packages: write
 
 jobs:
   build:
     name: Build
+    ...
+  push:
+    name: Push
+    permissions:
+      contents: read
+      packages: write
     ...
 
 # bad — duplicated per job
@@ -35,7 +40,7 @@ jobs:
       packages: write
 ```
 
-Add `permissions:` inside a single job only when that job genuinely needs different (typically narrower) scopes than the rest. A job-level block replaces the top-level one, so list every scope that job needs, including `contents: read`.
+Add `permissions:` inside a single job only when that job genuinely needs different (typically wider, such as a write scope) permissions than the rest. Never grant a write scope at top level for one job's sake. A job-level block replaces the top-level one, so list every scope that job needs, including `contents: read`.
 
 ## Step IDs Only When Referenced
 
