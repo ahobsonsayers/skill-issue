@@ -36,6 +36,7 @@ It holds symlinks to `skills/*/`, managed by `task`. Edits there are overwritten
 - `skills/<name>/SKILL.md` is required. Frontmatter `name` must equal the directory name, because the symlink is named after the directory.
 - `skills/<name>/references/*.md` holds deep dives. Say in `SKILL.md` **when** to read each one (`code-style` maps file types to `references/<language>.md`).
 - `skills/<name>/scripts/*` only when a skill needs executable helpers.
+- `evals/<name>/evals.json` holds a skill's eval cases (agentskills.io format), with fixtures in `evals/<name>/files/<eval_name>/`. Never inside `skills/<name>/`: `task install` symlinks that folder, so evals would ship to every install. Not tracked: run output (`*-workspace/`).
 - No templates or config files inside skill directories.
 - Keep `SKILL.md` under ~500 lines / 5k tokens.
 
@@ -51,3 +52,16 @@ It holds symlinks to `skills/*/`, managed by `task`. Edits there are overwritten
 - Link other skills with relative links: `[name](../name/SKILL.md)`. For a skill installed separately, note the dependency and its owner in the dependent skill. Do not vendor it.
 
 Spec: <https://agentskills.io/specification>. Best practices: <https://agentskills.io/skill-creation/best-practices>.
+
+## Evals
+
+An eval is a test for a skill: a realistic prompt plus assertions about the result. Each one runs with and without the skill, and the skill must score higher. To run one, copy its `files/<eval_name>/` into an empty scratch directory, run the `prompt` there with and without the skill, and grade each run against the `assertions` (the skill-creator skill automates this). Keep run output in `<name>-workspace/`, which git ignores. Format and method: <https://agentskills.io/skill-creation/evaluating-skills>.
+
+Add or change an eval whenever you add or change a skill rule. To write one:
+
+- Add an entry to `evals/<name>/evals.json`. Put input files in `evals/<name>/files/<eval_name>/` and list their repo-relative paths in `files`.
+- Write `prompt` the way a user would type it. Never name the skill: that forces it to trigger.
+- `expected_output` is one sentence. Each `assertion` is one checkable statement about the result, not about where it was saved.
+- Cover the edge cases too: a form the skill must not flag, and a project rule (`AGENTS.md`, linter config) that beats the skill.
+- Drop an assertion that passes without the skill. It proves nothing.
+- The public content policy applies: fictional jobs-only examples and fixtures.
