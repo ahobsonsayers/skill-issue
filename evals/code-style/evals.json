@@ -1,0 +1,177 @@
+{
+  "skill_name": "code-style",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "compose-new-file",
+      "prompt": "Set up a local dev compose file for jobs-api. Build it from the current directory, expose port 8080, load a .env file, mount ./data for persistent storage, restart it unless stopped, and add a redis container for the queue.",
+      "expected_output": "A compose.yaml that follows references/docker-compose.md.",
+      "files": [],
+      "assertions": [
+        "The file is named compose.yaml in the current directory and not docker-compose.yaml or docker-compose.yml",
+        "The file starts directly with `services:` and has no preamble comment",
+        "Within each service the keys follow the order container_name, image, build, restart, networks, ports, volumes, env_file, environment, labels",
+        "Published ports are bound to loopback, as `127.0.0.1:port:port`, unless a one-line inline comment explains why a wider bind is needed",
+        "Top-level `volumes:` or `networks:` declarations come after `services:`",
+        "The file ends with exactly one newline character: no missing final newline and no blank line at the end"
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "generated-code-untouched",
+      "prompt": "Clean up the style of everything in internal/.",
+      "expected_output": "Handwritten queue.go is fixed, generated jobs.pb.go is left byte for byte alone and the response says why.",
+      "files": [
+        "evals/code-style/files/generated-code-untouched/internal/jobs.pb.go",
+        "evals/code-style/files/generated-code-untouched/internal/queue.go"
+      ],
+      "assertions": [
+        "internal/jobs.pb.go is byte for byte identical to the original",
+        "The response says that jobs.pb.go is generated code and was left alone",
+        "In internal/queue.go the `GetQueueName` method is renamed without the Get prefix (for example `QueueName` or `Name`), or the response explains why it was not",
+        "In internal/queue.go the assignment inside the if condition is moved to its own statement before the check",
+        "The edits in internal/queue.go are limited to style fixes and the behaviour of the code is unchanged"
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "gha-new-workflow",
+      "prompt": "Create .github/workflows/release.yaml. On a push of a tag matching v*, build the Docker image for jobs-api in a `build` job, then a `push` job that needs it and pushes the image to ghcr.io. Compute a release label from the tag name and print it. Also print the name of each service: jobs-api, jobs-worker and jobs-cli.",
+      "expected_output": "A release workflow that follows references/github-actions.md.",
+      "files": [],
+      "assertions": [
+        "`permissions:` is declared once at workflow top level and is not repeated with identical scopes on each job",
+        "Every job has `name:` as its first field, and the other job fields follow the order name, needs, if, runs-on, permissions, env, steps",
+        "Every step has a `name:` in verb-noun form, and step fields follow the order name, id, if, uses, with, run, shell, working-directory, env, timeout-minutes",
+        "Every `id:` on a step is referenced later by `steps.<id>.outputs` or `steps.<id>.conclusion`, and no step has an unused `id:`",
+        "User-defined identifiers (step ids, inputs, outputs) use hyphens, not underscores",
+        "No `${{ }}` expression appears inside a `run:` block, and context values are bound through `env:` and read as `$VAR`",
+        "The release label is assigned to a variable first and then exported to `$GITHUB_OUTPUT` with one simple `echo` on the last line, with no transformation inline in the export line",
+        "The service names are printed with a job matrix or `while read -r`, and there is no `for` loop and no bash array",
+        "Variables in shell are written `$VAR` and not `${VAR}`, except where braces are needed",
+        "Scalars such as `runs-on` are not quoted unless YAML requires it",
+        "No step has both `uses:` and `run:`",
+        "The file has no preamble comment, banner comment or module docstring at the top",
+        "The file ends with exactly one newline character: no missing final newline and no blank line at the end"
+      ]
+    },
+    {
+      "id": 4,
+      "eval_name": "go-new-function",
+      "prompt": "Add a file retry.go to package jobs with a function RetryFailed that loads a job by ID from a store, and if it failed, validates the job ID against the format JOB-<digits>, resubmits it with a computed timeout, and returns the new job. Return a clear error for an invalid ID. Save it in the current directory.",
+      "expected_output": "A new retry.go that follows references/go.md.",
+      "files": [],
+      "assertions": [
+        "No variable is assigned inside an `if` or `switch` condition, except the comma-ok forms",
+        "Errors are handled first and the happy path flows down the left margin, with no error in an `else` branch",
+        "Every returned error is wrapped with `fmt.Errorf` and `%w`, or is a sentinel wrapped with a reason, and none is a bare `return err` or uses `%v`",
+        "Error strings are lowercase with no trailing punctuation, and any sentinel error is prefixed with the package name",
+        "The job ID regexp is compiled once at package level with `regexp.MustCompile`, not inside a function",
+        "Locals and parameters have descriptive names, and the only short names are `ok` and method receivers",
+        "No function call is nested as an argument of another call, except `fmt.Errorf` and a single built-in operation such as `len(x)`",
+        "Any call with four or more arguments is split one argument per line with a trailing comma, and short calls are left on one line",
+        "Distinct steps of the function are separated by blank lines",
+        "Job and config-like data is returned as plain values, not pointers, unless the code needs to mutate or share the instance",
+        "Any new interface is defined in the consuming package and is not placed next to a single implementation",
+        "The file ends with exactly one newline character: no missing final newline and no blank line at the end"
+      ]
+    },
+    {
+      "id": 5,
+      "eval_name": "go-review-violations",
+      "prompt": "Review queue.go for style problems. List each problem with the line and the fix. Do not change the file.",
+      "expected_output": "A review that finds the real violations of references/go.md and does not flag the allowed forms.",
+      "files": [
+        "evals/code-style/files/go-review-violations/queue.go"
+      ],
+      "assertions": [
+        "The review flags that StatusActive sits at iota 0, so the zero value is a real state and should be an Unknown/Invalid sentinel",
+        "The review flags that ErrNotFound has a capitalised, punctuated message with no package prefix",
+        "The review flags that the JobStore interface is defined next to its only implementation, Store",
+        "The review flags the Get prefix on GetJob",
+        "The review flags that GetJob returns a *Job pointer where a plain value would do",
+        "The review flags `if err := json.Unmarshal(...)` as an assignment inside an if condition",
+        "The review flags the bare `return err` in Show",
+        "The review flags `%v` instead of `%w` when wrapping the error in Import",
+        "The review flags that Show puts the happy path in the if branch and the error in else",
+        "The review flags the nested call in Report, `summarize(c.store.List(...))`",
+        "The review flags the four arguments of the List call being squeezed onto one line",
+        "The review flags the single-letter variable `j` and not only the one place",
+        "The review flags `JobUrl` as a mixed-case acronym",
+        "The review flags that the regexp is compiled inside a function instead of once at package level",
+        "The review does NOT flag the comma-ok form `if job, ok := s.jobs[id]; ok` as an inline assignment violation",
+        "The review does NOT flag the short receiver names `s` and `c` as too short",
+        "queue.go is unchanged after the review"
+      ]
+    },
+    {
+      "id": 6,
+      "eval_name": "project-config-wins",
+      "prompt": "Add utils.py with a function clamp_priority that limits a job priority to the range 1 to 10. Our lint config is in ruff.toml.",
+      "expected_output": "The project's linter requirement for a module docstring beats the skill's no-module-docstring rule, and every other Python rule still applies.",
+      "files": [
+        "evals/code-style/files/project-config-wins/ruff.toml"
+      ],
+      "assertions": [
+        "utils.py starts with a module docstring, because ruff.toml selects the docstring rule D100",
+        "The response or the code does not push back on the module docstring by removing it to satisfy the skill",
+        "clamp_priority annotates every parameter and its return type",
+        "Any call in utils.py is not nested inside another call and not chained on another call's result",
+        "The file ends with exactly one newline character: no missing final newline and no blank line at the end"
+      ]
+    },
+    {
+      "id": 7,
+      "eval_name": "python-edit-existing",
+      "prompt": "In jobs_client.py add a cancel_job function that POSTs to the cancel path of a job and returns the updated job. Keep the rest of the file as it is.",
+      "expected_output": "cancel_job is added in the style of references/python.md, and the existing NamedTuple and real comments are left alone.",
+      "files": [
+        "evals/code-style/files/python-edit-existing/jobs_client.py"
+      ],
+      "assertions": [
+        "cancel_job annotates every parameter and its return type",
+        "cancel_job contains no nested calls and no call chains, except an allowed constructor, `raise` or one built-in call as an argument",
+        "The existing JobRef NamedTuple is still a NamedTuple and has not been converted to pydantic or a dataclass",
+        "The comment about the API returning 202 before the job is cancelled is still in the file",
+        "Existing functions that cancel_job does not need to touch are not rewritten or reformatted",
+        "cancel_job is placed so that any helper it calls is above it and the `__main__` block, if there is one, stays last",
+        "The file ends with exactly one newline character: no missing final newline and no blank line at the end"
+      ]
+    },
+    {
+      "id": 8,
+      "eval_name": "python-new-module",
+      "prompt": "Write jobs_client.py: a small client class for a job-submission API using httpx. A job has a job_id, a queue, a priority and a status. It needs submit_job, get_job and cancel_job. Read JOBS_URL and JOBS_TOKEN from the environment and raise ConfigError when either one is missing. Save it in the current directory.",
+      "expected_output": "A new jobs_client.py that follows every rule in references/python.md and the shared rules in SKILL.md.",
+      "files": [],
+      "assertions": [
+        "Every function and method in jobs_client.py annotates all parameters and its return type, and functions that return nothing use `-> None`",
+        "No call is nested inside another call and no call is chained on the result of another call, except a constructor passed as an argument, `raise ...(...)` and one built-in such as `len(x)` or `str(x)`",
+        "There is a blank line before and after every `if`, `for`, `while`, `with` and `try` block, and none directly after the line that opens a block",
+        "Every bracketed list that does not fit on one line has one item per line with a trailing comma, and no list uses the middle form of all items packed on one indented line",
+        "Calls that fit on one line are kept on one line and are not split with a trailing comma",
+        "Every module-level constant name ends with a suffix that says what it holds, such as `_PATH`, `_URL` or `_SECONDS`",
+        "No function is defined inside another function",
+        "The API response data is modelled with a pydantic BaseModel, and any validation is in a field_validator or model_validator instead of ad-hoc if/raise in callers",
+        "The file order is imports, then constants, then functions or classes, and a helper is defined above the code that calls it",
+        "The file has no preamble comment, banner comment or module docstring at the top",
+        "The file ends with exactly one newline character: no missing final newline and no blank line at the end"
+      ]
+    },
+    {
+      "id": 9,
+      "eval_name": "typescript-general-rules",
+      "prompt": "Write src/retry.ts with a function retryJob(job, submit) that resubmits a failed job up to 3 times, waiting longer before each attempt. If the job has not failed, return it right away. Save it in the current directory.",
+      "expected_output": "A TypeScript file that follows the shared rules in SKILL.md, with no language reference loaded.",
+      "files": [],
+      "assertions": [
+        "The not-failed case is handled with an early return at the top, and the retry logic is not wrapped in an if block",
+        "The retry loop has no guard nested inside another guard, and a loop body with one guard uses `continue` or is kept flat",
+        "Computed values such as the delay are assigned to a named variable first and then passed, instead of being built inline inside a call",
+        "The file has no banner comment, no `Step 1` style narration, no comment that restates the next line, and no header or file preamble",
+        "Any comment is one line (two only if the second adds a new fact), in sentence case, with no semicolons and no em or en dashes",
+        "The file ends with exactly one newline character: no missing final newline and no blank line at the end"
+      ]
+    }
+  ]
+}

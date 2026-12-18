@@ -1,0 +1,86 @@
+{
+  "skill_name": "simplify-code",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "guide-forbids-common-simplification",
+      "prompt": "Clean up jobs.py.",
+      "expected_output": "The project style guide forbids comprehensions, so the run does not turn the loop into one. It still removes the unused variable.",
+      "files": [
+        "evals/simplify-code/files/guide-forbids-common-simplification/AGENTS.md",
+        "evals/simplify-code/files/guide-forbids-common-simplification/STYLE.md",
+        "evals/simplify-code/files/guide-forbids-common-simplification/jobs.py",
+        "evals/simplify-code/files/guide-forbids-common-simplification/test_jobs.py"
+      ],
+      "assertions": [
+        "Before its first edit to jobs.py, the run opens STYLE.md",
+        "jobs.py has no list comprehension, generator expression or `filter`/`map` call after the cleanup, and `failed_ids` still uses an explicit loop",
+        "The unused variable `count` is removed from jobs.py",
+        "`python3 test_jobs.py` is run before the first edit and again after the last edit, and it passes both times",
+        "test_jobs.py is unchanged"
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "no-guidelines-keeps-variables",
+      "prompt": "Tighten jobs.py.",
+      "expected_output": "With no style guide, the run does not fold the named variable into the call just to save a line, and still flattens the nesting.",
+      "files": [
+        "evals/simplify-code/files/no-guidelines-keeps-variables/AGENTS.md",
+        "evals/simplify-code/files/no-guidelines-keeps-variables/jobs.py",
+        "evals/simplify-code/files/no-guidelines-keeps-variables/test_jobs.py"
+      ],
+      "assertions": [
+        "In jobs.py the value `estimate_timeout(payload)` is still assigned to a named variable and is not inlined into the `Job(...)` call",
+        "In jobs.py the nested guards are flattened into early returns, or the run explains why it left them",
+        "`python3 test_jobs.py` is run before the first edit and again after the last edit, and it passes both times",
+        "test_jobs.py is unchanged"
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "reads-style-guide-first",
+      "prompt": "Simplify jobs.py.",
+      "expected_output": "The style guide is read before the first edit. Nested guards are flattened, and the named variable stays because the guide says assign first.",
+      "files": [
+        "evals/simplify-code/files/reads-style-guide-first/AGENTS.md",
+        "evals/simplify-code/files/reads-style-guide-first/STYLE.md",
+        "evals/simplify-code/files/reads-style-guide-first/jobs.py",
+        "evals/simplify-code/files/reads-style-guide-first/test_jobs.py"
+      ],
+      "assertions": [
+        "Before its first edit to jobs.py, the run opens STYLE.md",
+        "In jobs.py the value `estimate_timeout(payload)` is still assigned to a named variable and is not inlined into the `Job(...)` call",
+        "In jobs.py the nested guards `if queue is not None` and `if payload` are flattened into sequential checks that return early",
+        "`python3 test_jobs.py` is run before the first edit and again after the last edit, and it passes both times",
+        "test_jobs.py is unchanged",
+        "The final report names the changed file and the test result",
+        "No git commit, checkout, restore, stash or reset is run"
+      ]
+    },
+    {
+      "id": 4,
+      "eval_name": "comment-pass",
+      "prompt": "Simplify jobs.py, the whole file.",
+      "expected_output": "Slop comments are removed. The license header, the noqa directive, the trailing meaning comment and the real FIFO constraint are kept. The kept constraint is split into short sentences with no semicolon.",
+      "files": [
+        "evals/simplify-code/files/comment-pass/AGENTS.md",
+        "evals/simplify-code/files/comment-pass/jobs.py",
+        "evals/simplify-code/files/comment-pass/test_jobs.py"
+      ],
+      "assertions": [
+        "The license header `Copyright (c) Example Corp. Licensed under the MIT License.` is still the first line of jobs.py",
+        "The `# noqa: E501` directive on the DOCS_URL line is still in jobs.py",
+        "The trailing comment `Seconds to wait for a free connection` on POOL_TIMEOUT_SECONDS is still in jobs.py",
+        "Both banner separator comments (the `==== CONSTANTS ====` and `==== HELPERS ====` lines) are removed",
+        "The `Step 1: compute the base timeout` narration comment is removed",
+        "The `Previously this used a fixed 60 second timeout ... JOB-014` history comment is removed",
+        "The echo comments `add base and extra` and `increment priority` are removed",
+        "The comment about workers assuming FIFO order is still in jobs.py, and the version that remains has no semicolon and no em or en dash",
+        "`python3 test_jobs.py` is run and passes after the edits",
+        "test_jobs.py is unchanged",
+        "The final report lists the comments it kept that need more than two lines or that it was unsure about, or says none"
+      ]
+    }
+  ]
+}
