@@ -36,7 +36,8 @@ It holds symlinks to `skills/*/`, managed by `task`. Edits there are overwritten
 - `skills/<name>/SKILL.md` is required. Frontmatter `name` must equal the directory name, because the symlink is named after the directory.
 - `skills/<name>/references/*.md` holds deep dives. Say in `SKILL.md` **when** to read each one (`code-style` maps file types to `references/<language>.md`).
 - `skills/<name>/scripts/*` only when a skill needs executable helpers.
-- No templates or config files inside skill directories, except `evals/`.
+- `evals/<name>/evals.json` holds a skill's eval cases (agentskills.io format), with fixtures in `evals/<name>/files/<eval_name>/`. Never inside `skills/<name>/`: `task install` symlinks that folder, so evals would ship to every install. Not tracked: run output (`*-workspace/`).
+- No templates or config files inside skill directories.
 - Keep `SKILL.md` under ~500 lines / 5k tokens.
 
 ## Writing skills
@@ -49,8 +50,24 @@ It holds symlinks to `skills/*/`, managed by `task`. Edits there are overwritten
 - Env-var skills: declare vars in a `| Variable | Required | Secret | Purpose |` table, run a presence-only preflight (`[ -z "${!v}" ]`), and never read, echo, print, or log secret values (use `$VAR` only). See [skill-env-config](skills/skill-env-config/SKILL.md).
 - Skills are self-contained. Repeating a rule that another skill also states is fine. Defer to another skill only through an explicit cross-reference written in the skill.
 - Link other skills with relative links: `[name](../name/SKILL.md)`. For a skill installed separately, note the dependency and its owner in the dependent skill. Do not vendor it.
-- **Evals.** Expected when output has objective checks, optional for subjective output. Put cases in `evals/evals.json`: `skill_name`, then per case `id`, `prompt`, `expected_output`, optional `files` from `evals/files/`, and `assertions`. The eval is the case. An assertion is one pass/fail check inside it. `expected_output` is the target, not a check. Write assertions as specific, observable statements, not "looks good". `expectations` is the skill-creator alias, and `expected_behavior` is the older Anthropic name. Copy the layout from `skills/unslop/evals/`.
-- **Eval runs.** Pressure tests check whether an agent follows the skill. Evals check whether the output is good. Different gates. Run the without-skill case first, as the baseline the skill must beat. Then run each case in a fresh subagent, once with the skill and once without it, or against the previous version. Run from a scratch copy, and keep the workspace outside the skill. Do not show the runner `expected_output` or `assertions`. Grade every assertion with evidence. Start with 2-3 cases, vary the prompts and include one edge case, and add assertions after the first run. Drop an assertion that passes in both runs. Fix or replace one that fails in both. The ones that pass with the skill and fail without are the value. Review the outputs yourself. Skip evals for subjective output or when the user opts out.
-- **Eval workspace.** `<name>-workspace/iteration-N/<case>/{with_skill,without_skill}/` holds `outputs/`, `timing.json` and `grading.json`. The iteration holds `benchmark.json`. `grading.json` lists `assertion_results`, which the skill-creator calls `expectations`. Run a new iteration after a skill change.
 
 Spec: <https://agentskills.io/specification>. Best practices: <https://agentskills.io/skill-creation/best-practices>. Evals: <https://agentskills.io/skill-creation/evaluating-skills>. Reference implementation: <https://github.com/anthropics/skills/tree/main/skills/skill-creator>.
+
+## Evals
+
+An eval is a test for a skill: a realistic prompt plus assertions about the result. Each one runs with and without the skill, and the skill must score higher. Expected when output has objective checks, optional for subjective output. To run one, copy its `files/<eval_name>/` into an empty scratch directory, run the `prompt` there with and without the skill, and grade each run against the `assertions` (the skill-creator skill automates this). Keep run output in `<name>-workspace/`, which git ignores. Format and method: <https://agentskills.io/skill-creation/evaluating-skills>.
+
+Put cases in `evals/<name>/evals.json`: `skill_name`, then per case `id`, `prompt`, `expected_output`, optional `files` from `evals/<name>/files/<eval_name>/`, and `assertions`. The eval is the case. An assertion is one pass/fail check inside it. `expected_output` is the target, not a check. Write assertions as specific, observable statements, not "looks good". `expectations` is the skill-creator alias, and `expected_behavior` is the older Anthropic name. Copy the layout from `evals/code-style/evals.json`.
+
+Pressure tests check whether an agent follows the skill. Evals check whether the output is good. Different gates. Run the without-skill case first, as the baseline the skill must beat. Then run each case in a fresh subagent, once with the skill and once without it, or against the previous version. Run from a scratch copy, and keep the workspace outside the skill. Do not show the runner `expected_output` or `assertions`. Grade every assertion with evidence. Start with 2-3 cases, vary the prompts and include one edge case, and add assertions after the first run. Fix or replace one that fails in both. The ones that pass with the skill and fail without are the value. Review the outputs yourself. Skip evals for subjective output or when the user opts out.
+
+`<name>-workspace/iteration-N/<case>/{with_skill,without_skill}/` holds `outputs/`, `timing.json` and `grading.json`. The iteration holds `benchmark.json`. `grading.json` lists `assertion_results`, which the skill-creator calls `expectations`. Run a new iteration after a skill change.
+
+Add or change an eval whenever you add or change a skill rule. To write one:
+
+- Add an entry to `evals/<name>/evals.json`. Put input files in `evals/<name>/files/<eval_name>/` and list their repo-relative paths in `files`.
+- Write `prompt` the way a user would type it. Never name the skill: that forces it to trigger.
+- `expected_output` is one sentence. Each `assertion` is one checkable statement about the result, not about where it was saved.
+- Cover the edge cases too: a form the skill must not flag, and a project rule (`AGENTS.md`, linter config) that beats the skill.
+- Drop an assertion that passes without the skill. It proves nothing.
+- The public content policy applies: fictional jobs-only examples and fixtures.

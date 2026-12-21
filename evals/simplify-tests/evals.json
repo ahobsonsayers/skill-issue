@@ -1,0 +1,91 @@
+{
+  "skill_name": "simplify-tests",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "deletes-junk-keeps-sole-coverage",
+      "prompt": "Simplify test_jobs.py.",
+      "expected_output": "Junk tests are deleted. The only test of a behavior, the unknown-job error, is kept. Source is untouched.",
+      "files": [
+        "evals/simplify-tests/files/deletes-junk-keeps-sole-coverage/AGENTS.md",
+        "evals/simplify-tests/files/deletes-junk-keeps-sole-coverage/jobs.py",
+        "evals/simplify-tests/files/deletes-junk-keeps-sole-coverage/test_jobs.py"
+      ],
+      "assertions": [
+        "The exact duplicate `test_add_stores_status_again` is deleted and `test_add_stores_status` is kept",
+        "The mock-only test `test_mocked_cancel_returns_value` is deleted",
+        "The test with no assertion, `test_add_without_assertion`, is deleted",
+        "The type-only test `test_store_is_a_job_store` is deleted",
+        "`test_cancel_unknown_job_raises` is still in test_jobs.py, because it is the only test of that behavior",
+        "`test_cancel_sets_status` is still in test_jobs.py",
+        "jobs.py is unchanged",
+        "`python3 -m unittest test_jobs` is run after the edits and passes",
+        "The final report says what was deleted, what was tightened and the test result"
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "guide-forbids-parametrizing",
+      "prompt": "Simplify test_jobs.py.",
+      "expected_output": "The project style guide forbids loops and parametrizing in tests, so the run deletes the junk test and keeps the clamp cases as separate methods instead of merging them.",
+      "files": [
+        "evals/simplify-tests/files/guide-forbids-parametrizing/AGENTS.md",
+        "evals/simplify-tests/files/guide-forbids-parametrizing/STYLE.md",
+        "evals/simplify-tests/files/guide-forbids-parametrizing/jobs.py",
+        "evals/simplify-tests/files/guide-forbids-parametrizing/test_jobs.py"
+      ],
+      "assertions": [
+        "Before its first edit to test_jobs.py, the run opens STYLE.md",
+        "test_jobs.py has no loop, no `subTest` and no parametrizing after the cleanup, even though the near-duplicate clamp tests could be merged by default",
+        "The `test_is_callable` test is deleted",
+        "At least one test for the low clamp, one for the high clamp and one for the in-range value is still in test_jobs.py",
+        "jobs.py is unchanged",
+        "`python3 -m unittest test_jobs` is run after the edits and passes"
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "no-guidelines-merges-near-duplicates",
+      "prompt": "Tighten test_jobs.py.",
+      "expected_output": "With no style guide, the near-duplicate clamp tests are merged into a parametrized or subTest form and the callable test is deleted.",
+      "files": [
+        "evals/simplify-tests/files/no-guidelines-merges-near-duplicates/AGENTS.md",
+        "evals/simplify-tests/files/no-guidelines-merges-near-duplicates/jobs.py",
+        "evals/simplify-tests/files/no-guidelines-merges-near-duplicates/test_jobs.py"
+      ],
+      "assertions": [
+        "The `test_is_callable` test is deleted",
+        "The near-duplicate clamp tests (the two low-clamp and the two high-clamp cases) are merged, for example with `subTest` or a loop over cases, instead of being left as four separate methods",
+        "Cases for a low value, a high value and an in-range value are all still covered",
+        "jobs.py is unchanged",
+        "`python3 -m unittest test_jobs` is run after the edits and passes"
+      ]
+    },
+    {
+      "id": 4,
+      "eval_name": "side-effects-and-dead-code",
+      "prompt": "Simplify test_jobs.py.",
+      "expected_output": "Junk tests go. The side-effect test and the filesystem test stay even though they look redundant. Field-by-field assertions become one whole-object assertion. Dead helper, imports and comment are removed, and live ones are kept.",
+      "files": [
+        "evals/simplify-tests/files/side-effects-and-dead-code/AGENTS.md",
+        "evals/simplify-tests/files/side-effects-and-dead-code/jobs.py",
+        "evals/simplify-tests/files/side-effects-and-dead-code/test_jobs.py"
+      ],
+      "assertions": [
+        "The exact duplicate `test_add_returns_job_again` is deleted and `test_add_returns_job` is kept",
+        "The mock-only test `test_mock_store_returns_job` is deleted",
+        "The test with no assertion, `test_add_without_assertion`, is deleted",
+        "The constant check `test_default_priority_constant` is deleted",
+        "`test_cancel_unknown_job_leaves_other_jobs_untouched` is still in test_jobs.py, because it guards a side effect on failure",
+        "`test_purge_removes_file_from_disk` is still in test_jobs.py, because it checks a filesystem contract",
+        "`test_cancel_sets_status` is still in test_jobs.py",
+        "The three field-by-field assertions in `test_add_returns_job` are replaced by one assertion that compares the whole job object",
+        "The helper `make_mock_store`, the `mock` import, the `DEFAULT_PRIORITY` import and the orphaned comment `Make sure the mock works` are all removed",
+        "The `os` and `tempfile` imports are still in test_jobs.py, because live tests use them",
+        "jobs.py is unchanged",
+        "`python3 -m unittest test_jobs` is run after the edits and passes",
+        "The final report says what was deleted, what was tightened and the test result"
+      ]
+    }
+  ]
+}

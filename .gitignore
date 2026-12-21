@@ -1,6 +1,9 @@
 # macOS system files
 .DS_Store
 
+# Eval run output
+*-workspace/
+
 # Python bytecode files
 __pycache__/
 *.pyc

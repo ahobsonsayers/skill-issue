@@ -4,7 +4,7 @@ Apply to all new and edited Python code; flag violations when reviewing. Also fo
 
 ## Split brackets: add a trailing comma
 
-Always one line, or one item per line. If everything fits on one line, keep it on one line: do not split a short call and add a trailing comma. Never the middle form: opening bracket, all items packed on one indented line, closing bracket. A single item on its own line between the brackets is already one item per line. `ruff format` keeps the middle form when it fits within the line width, so fix it by hand. If the items do not fit on one line, add a trailing comma after the last item, then run the formatter (`ruff format`). The trailing comma makes the formatter put one item per line.
+Always one line, or one item per line. If everything fits on one line, keep it on one line: do not split a short call and add a trailing comma. Never the middle form: opening bracket, all items packed on one indented line, closing bracket. This includes a single item alone on its line between the brackets: it still gets a trailing comma. `ruff format` keeps the middle form when it fits within the line width, so fix it by hand. If the items do not fit on one line, add a trailing comma after the last item, then run the formatter (`ruff format`). The trailing comma makes the formatter put one item per line.
 
 ```python
 # Bad
@@ -16,12 +16,20 @@ def submit_job(
     queue: Queue, payload: dict[str, str], priority: int, timeout: timedelta
 ) -> Job: ...
 
+job = client.wait_for_completion(
+    "JOB-001-with-a-very-long-identifier-that-pushes-the-call-past-the-line-width"
+)
+
 # Good
 job_input = SubmitJobInput(
     queue=queue,
     payload=payload,
     priority=Priority.HIGH,
     timeout=timeout,
+)
+
+job = client.wait_for_completion(
+    "JOB-001-with-a-very-long-identifier-that-pushes-the-call-past-the-line-width",
 )
 
 def submit_job(
@@ -36,7 +44,7 @@ The same applies to every bracketed list of items: call arguments, `def` paramet
 
 ## Blank lines around blocks
 
-Put a blank line before and after every `if`, `for`, `while`, `with` and `try` block, so two blocks never touch and a block never touches the line above or below it. No blank line between an `if` and its `elif` / `else`, or directly after a line that opens a block.
+Put a blank line before and after every `if`, `for`, `while`, `with` and `try` block, so two blocks never touch and a block never touches the line above or below it. Always leave an empty line after the end of an `if` block, even when the next line is a `return` or `raise`. No blank line between an `if` and its `elif` / `else`, or directly after a line that opens a block.
 
 ```python
 # Good
@@ -131,7 +139,7 @@ Imports, then constants, then functions, then the `__main__` block. Group consta
 - Defining a helper function inside another function.
 - Leaving two `if` blocks, or a block and the next statement, with no blank line between them.
 - A constant such as `QUEUE = "/api/v1/queues"` with no `_PATH` / `_URL` / `_SECONDS` suffix.
-- Packing the items on one indented line between the brackets instead of adding the trailing comma.
+- Packing the items on one indented line between the brackets instead of adding the trailing comma, including a single item alone on its line.
 - Splitting a call that fits on one line into one item per line with a trailing comma.
 - Hand-formatting to look like the formatter output instead of running the formatter.
 - Leaving `-> None` off a function because "it returns nothing".

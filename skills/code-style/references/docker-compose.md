@@ -65,7 +65,7 @@ services:
 
 ## Loopback By Default
 
-Publish ports to host loopback by default: `127.0.0.1:port:port`. Docker's `port:port` publishes on all interfaces; that is only for a service deliberately exposed (e.g. behind a trusted proxy that needs a wider bind) — when you do that, note why inline. The container may still listen on `0.0.0.0` inside; the host bind is the safety net.
+Publish ports to host loopback by default: `127.0.0.1:port:port`. Docker's `port:port` publishes on all interfaces; that is only for a service deliberately exposed (e.g. behind a trusted proxy that needs a wider bind) — when you do that, note why inline. The container may still listen on `0.0.0.0` inside; the host bind is the safety net. Always quote the mapping: YAML can read an unquoted `22:22` as a base-60 number.
 
 ```yaml
 # good
@@ -82,4 +82,4 @@ ports:
 - `docker-compose.yaml`, `docker-compose.yml` — name it `compose.yaml`.
 - Opening the file with a block comment explaining the file's purpose — start at `services:`.
 - Bare `port:port` port publishes — publish `127.0.0.1:port:port` unless the service is deliberately exposed, with a one-line inline note saying why.
-- Quoting port strings is fine either way; be consistent within the file.
+- Unquoted port mappings: always quote `"HOST:CONTAINER"`. YAML can read an unquoted `22:22` as a base-60 number.

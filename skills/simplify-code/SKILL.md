@@ -5,7 +5,7 @@ description: Use when asked to simplify, clean up, refactor, or tighten code, or
 
 # Simplify Code
 
-Refine code for clarity and maintainability without changing behavior. Readable and explicit beats short and clever. Follow the project's own conventions (`AGENTS.md`, linter config) and the [code-style](../code-style/SKILL.md) skill.
+Refine code for clarity and maintainability without changing behavior. Readable and explicit beats short and clever. Follow the project's own conventions (`AGENTS.md`, linter config) and any code style or preference guidelines you have, such as a style skill or style guide. This is not a style pass: read the guidelines so your changes do not violate them. Project guidelines win over your own taste.
 
 ## Scope
 
@@ -43,7 +43,7 @@ Skip the simplification (not the comment pass) when:
 
 ## Process
 
-1. Find the code in scope.
+1. Find the code in scope. Read the code style and preference guidelines for its languages before you change anything, so that no simplification breaks them: `AGENTS.md` and the files it points to, linter config, and any style skill or guide.
 2. Run the tests for a baseline. Find the command in `AGENTS.md`, the README, a `Taskfile`/`Makefile`, or CI config. If there are no tests, use the project's linter or build. If there is no check at all, tell the user. If the baseline already fails, say so and stop.
 3. Before changing or removing anything, find out why it exists: what calls it, what edge cases it handles, whether an old constraint still applies (Chesterton's Fence). If unclear, read more context first.
 4. Make one code simplification at a time (leave comments to the comment pass in step 5). Run tests after each. If they fail, undo that change by editing the file back. Never use `git checkout`, `restore`, `stash`, or `reset` to undo: uncommitted work in the tree is the user's. Never commit.
@@ -56,6 +56,7 @@ Do not mix refactoring with feature or bug-fix work.
 ## What to simplify
 
 - No nested ternaries. Use `if`/`else` or `switch`.
+- Never inline a named variable into a call or chain to save a line. Style rules like assign-then-use or no nested calls beat shorter code. Do not use a construct the guidelines forbid, such as a comprehension or a ternary, because it is shorter.
 - Remove abstractions that do nothing. Keep helpful abstractions and separation of concerns. Do not merge unrelated concerns to save lines.
 - Comments: shorten them. Keep the fact, cut every word it does not need.
 
@@ -90,6 +91,8 @@ State the present constraint, never the rejected alternative. Write "must preser
 ## Red flags — stop and reconsider
 
 - A simplification needs test changes to pass. You likely changed behavior.
+- You fold a named variable into a call or chain to save a line. Style guidelines often say assign first and forbid nested calls and call chains. Keep the variable.
+- You skipped the style guidelines, or your change goes against them.
 - The "simplified" code is longer or harder to follow.
 - You rename to match your taste, not project convention.
 - You change blank lines or spacing that the formatter accepts. Those are the author's style.
