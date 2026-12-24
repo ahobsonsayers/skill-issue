@@ -8,12 +8,12 @@ Contents: permissions, step IDs, job and step field order, hyphenated IDs, unquo
 
 ## Top-Level Permissions
 
-Declare `permissions:` once at workflow top level with the least scope every job needs, usually `contents: read`. It applies to all jobs unless a job overrides it. Never repeat identical `permissions:` blocks per job:
+Declare `permissions:` once at workflow top level and never inside a job. Set the widest scope any job in the workflow needs, so a job never overrides it. A reusable workflow's nested jobs can only request scopes the caller grants, so the caller's top-level permissions must cover them too:
 
 ```yaml
-# good
+# good — global permissions cover every job and called workflow
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -21,26 +21,18 @@ jobs:
     ...
   push:
     name: Push
-    permissions:
-      contents: read
-      packages: write
     ...
 
-# bad — duplicated per job
+# bad — job-level permissions
 jobs:
-  build:
-    name: Build
-    permissions:
-      contents: read
-      packages: write
   push:
     name: Push
     permissions:
-      contents: read
-      packages: write
+      contents: write
+    ...
 ```
 
-Add `permissions:` inside a single job only when that job genuinely needs different (typically wider, such as a write scope) permissions than the rest. Never grant a write scope at top level for one job's sake. A job-level block replaces the top-level one, so list every scope that job needs, including `contents: read`.
+A job-level `permissions:` block replaces the top-level one and can break a called reusable workflow whose nested job requests more than the caller allows. Always keep permissions global.
 
 ## Step IDs Only When Referenced
 
@@ -308,7 +300,7 @@ Artifacts are scoped to the workflow RUN, not to a reusable-workflow call. If a 
 
 ## Common Mistakes
 
-- Repeating `permissions:` on every job — declare once at workflow top level; per-job only for genuinely different scopes.
+- Per-job `permissions:` blocks — declare `permissions:` once at workflow top level with the widest scope needed; a job-level block can under-grant a called reusable workflow.
 - Adding `id:` to steps nothing references — `id:` is for consumed outputs only, not a label.
 - Exporting literals or inline transformations straight to `$GITHUB_ENV` / `$GITHUB_OUTPUT` — assign first, export last.
 - Putting `uses:` before `id:` — fixed order is `name` → `id` → `if` → `uses` → `with` → `run` → `shell` → `working-directory` → `env` → `timeout-minutes`.
