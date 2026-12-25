@@ -37,7 +37,7 @@ Every file you write or edit ends with exactly one newline. No missing final new
 
 ## Never Nest — Return Early
 
-Don't wrap a guard inside another guard. Check the fast path or error first, return immediately (or `continue` inside a loop), and keep the happy path at the outermost indentation. When a guard would wrap another guard, flatten it into sequential checks. A loop body with one guard is fine.
+Always aim to exit early when you can. Check the fast path or error first, then return immediately (or `continue` inside a loop) so the happy path stays at the outermost indentation. Do this even for a single `if`: prefer `if !condition { return }` followed by unindented code over wrapping the rest of the function in `if condition { ... }`. Keep code as non-nested as possible. Flatten guards into sequential checks instead of nesting them. A loop body with one guard is fine.
 
 ```go
 // bad: nesting inside the guard

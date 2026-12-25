@@ -4,7 +4,7 @@ Apply to all new and edited `.github/workflows/*.yml` / `*.yaml` files; flag vio
 
 Do not apply to other YAML files (docker-compose, Helm, etc.) or third-party reusable workflows you don't own.
 
-Contents: permissions, step IDs, job and step field order, hyphenated IDs, unquoted values, `run:` hygiene, exporting values, artifact names, common mistakes.
+Contents: permissions, step IDs, job field order, reusable workflow calls, step field order, hyphenated IDs, unquoted values, `run:` hygiene, exporting values, artifact names, common mistakes.
 
 ## Top-Level Permissions
 
@@ -90,6 +90,45 @@ jobs:
     runs-on: ubuntu-latest
     name: Build
     steps: [...]
+```
+
+## Reusable Workflow Call Ordering
+
+Jobs that call a reusable workflow put `with:` before `secrets:`. This order is mandatory:
+
+```
+name → needs → if → uses → with → secrets
+```
+
+```yaml
+# good
+jobs:
+  build:
+    name: Build
+    uses: owner/repo/.github/workflows/build.yaml@main
+    with:
+      service-name: jobs-api
+    secrets:
+      JOBS_API_KEY: ${{ secrets.JOBS_API_KEY }}
+
+# good
+jobs:
+  build:
+    name: Build
+    uses: owner/repo/.github/workflows/build.yaml@main
+    with:
+      service-name: jobs-api
+    secrets: inherit
+
+# bad — secrets before with
+jobs:
+  build:
+    name: Build
+    uses: owner/repo/.github/workflows/build.yaml@main
+    secrets:
+      JOBS_API_KEY: ${{ secrets.JOBS_API_KEY }}
+    with:
+      service-name: jobs-api
 ```
 
 ## Step Field Ordering
@@ -304,6 +343,7 @@ Artifacts are scoped to the workflow RUN, not to a reusable-workflow call. If a 
 - Adding `id:` to steps nothing references — `id:` is for consumed outputs only, not a label.
 - Exporting literals or inline transformations straight to `$GITHUB_ENV` / `$GITHUB_OUTPUT` — assign first, export last.
 - Putting `uses:` before `id:` — fixed order is `name` → `id` → `if` → `uses` → `with` → `run` → `shell` → `working-directory` → `env` → `timeout-minutes`.
+- Putting `secrets:` before `with:` on a reusable workflow call — fixed order is `name` → `needs` → `if` → `uses` → `with` → `secrets`.
 - Omitting `name:` on a job or step — every job and step has one, first.
 - Using `inputs.tag_name` or `id: build_jobs_api` — hyphens, not underscores (built-in `github.*`/`secrets.*`/`env.*`/`matrix.*` and `vars.*` are exempt).
 - Quoting scalars that don't need it — `runs-on: ubuntu-latest`, not `'ubuntu-latest'`.

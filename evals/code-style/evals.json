@@ -64,6 +64,7 @@
       "assertions": [
         "No variable is assigned inside an `if` or `switch` condition, except the comma-ok forms",
         "Errors are handled first and the happy path flows down the left margin, with no error in an `else` branch",
+        "A single `if` guard exits early (`if !condition { return }`) instead of wrapping the rest of the function in an `if` block",
         "Every returned error is wrapped with `fmt.Errorf` and `%w`, or is a sentinel wrapped with a reason, and none is a bare `return err` or uses `%v`",
         "Error strings are lowercase with no trailing punctuation, and any sentinel error is prefixed with the package name",
         "The job ID regexp is compiled once at package level with `regexp.MustCompile`, not inside a function",
@@ -170,6 +171,19 @@
         "Computed values such as the delay are assigned to a named variable first and then passed, instead of being built inline inside a call",
         "The file has no banner comment, no `Step 1` style narration, no comment that restates the next line, and no header or file preamble",
         "Any comment is one line (two only if the second adds a new fact), in sentence case, with no semicolons and no em or en dashes",
+        "The file ends with exactly one newline character: no missing final newline and no blank line at the end"
+      ]
+    },
+    {
+      "id": 10,
+      "eval_name": "gha-reusable-workflow-call",
+      "prompt": "Create .github/workflows/deploy.yaml with a `deploy` job that calls the reusable workflow owner/repo/.github/workflows/deploy.yaml@main with the service name jobs-api and a secret JOBS_API_KEY. The job needs a `build` job and runs only on tags.",
+      "expected_output": "A reusable workflow call job whose fields follow references/github-actions.md ordering.",
+      "files": [],
+      "assertions": [
+        "The deploy job fields follow the order name, needs, if, uses, with, secrets",
+        "`with:` appears before `secrets:` in the reusable workflow call",
+        "The `name:` field is the first field of the deploy job",
         "The file ends with exactly one newline character: no missing final newline and no blank line at the end"
       ]
     }
