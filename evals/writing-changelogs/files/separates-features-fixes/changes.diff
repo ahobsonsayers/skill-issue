@@ -1,0 +1,36 @@
+diff --git a/README.md b/README.md
+index 4705a2a..1922062 100644
+--- a/README.md
++++ b/README.md
+@@ -1,6 +1,6 @@
+ # jobs-api
+ 
+-A small job queue service for internal batch jobs.
++A small, reliable job queue service for internal batch jobs.
+ 
+ ## Features
+ 
+diff --git a/jobs.py b/jobs.py
+index ee85ad7..695d3e6 100644
+--- a/jobs.py
++++ b/jobs.py
+@@ -6,3 +6,19 @@ class JobQueue:
+         job = {"name": name, "priority": priority, "state": "pending"}
+         self.jobs.append(job)
+         return job
++
++    def retry(self, name):
++        for job in self.jobs:
++            if job["name"] == name and job["state"] == "failed":
++                job["state"] = "pending"
++                return job
++        raise KeyError(name)
++
++    def filter_by_priority(self, priority):
++        return [job for job in self.jobs if job["priority"] == priority]
++
++    def reconnect(self):
++        for job in self.jobs:
++            if job["state"] == "running":
++                job["state"] = "pending"
++

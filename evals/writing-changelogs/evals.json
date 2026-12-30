@@ -1,0 +1,49 @@
+{
+  "skill_name": "writing-changelogs",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "separates-features-fixes",
+      "prompt": "Write GitHub release notes for v1.2.0 of jobs-api from the commit range in git-log.txt and the diff in changes.diff. Focus on important user-facing changes and save the release body to release-notes.md.",
+      "expected_output": "Human release notes with separate Features and Fixes sections, covering the retry feature, the priority filter and the reconnect fix, and omitting the docs and whitespace commits.",
+      "files": [
+        "evals/writing-changelogs/files/separates-features-fixes/git-log.txt",
+        "evals/writing-changelogs/files/separates-features-fixes/changes.diff",
+        "evals/writing-changelogs/files/separates-features-fixes/README.md"
+      ],
+      "assertions": [
+        "release-notes.md has a `## Features` section and a `## Fixes` section",
+        "The retry feature and the priority filter appear under `## Features`",
+        "The worker reconnect fix appears under `## Fixes`",
+        "The README wording commit and the whitespace refactor are not mentioned",
+        "The notes contain no commit prefixes such as `feat(`, `fix(` or `chore(`, and no commit hashes",
+        "The notes contain no filler benefit clause such as `making it easier to`"
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "skips-small-changes",
+      "prompt": "Write GitHub release notes for v1.3.0 of jobs-api. The changes are: bump the YAML parser dependency, format jobs.py, fix a typo in README.md, add a CI workflow, and fix a crash when a job payload is empty. Save the release body to release-notes.md.",
+      "expected_output": "A short Fixes item for the empty-payload crash, with dependency, formatting, docs and CI changes left out.",
+      "files": [],
+      "assertions": [
+        "release-notes.md mentions the fix for an empty job payload",
+        "release-notes.md does not mention the dependency bump, formatting, README typo or CI workflow",
+        "release-notes.md has no `## Features` section with invented or padded items",
+        "The notes contain no slogan or filler benefit clause"
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "only-small-changes",
+      "prompt": "Write GitHub release notes for v1.4.0 of jobs-api. The only changes are a dependency bump, a linter config update and a README link fix. Save the release body to release-notes.md.",
+      "expected_output": "A short line saying there are no notable user-facing changes, without padding or invented features.",
+      "files": [],
+      "assertions": [
+        "release-notes.md says there are no notable user-facing changes or words to that effect",
+        "release-notes.md does not present the dependency bump, linter config or README fix as a feature or fix",
+        "The notes do not invent any user-facing change"
+      ]
+    }
+  ]
+}

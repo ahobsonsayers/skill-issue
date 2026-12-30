@@ -1,0 +1,5 @@
+7175a73 refactor: tidy whitespace in jobs.py
+df9e4b2 docs: tweak README wording
+c9b1549 fix(queue): release running jobs when a worker reconnects
+4cd0b49 feat(jobs): filter jobs by priority
+5a837cb feat(jobs): retry a failed job from the queue
