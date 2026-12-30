@@ -29,14 +29,15 @@ Write service keys in this order, dropping the ones not used:
 2. `image`
 3. `build`
 4. `restart`
-5. `networks`
-6. `ports`
-7. `volumes`
-8. `env_file`
-9. `environment`
-10. `labels`
+5. `mem_limit`
+6. `networks`
+7. `ports`
+8. `volumes`
+9. `env_file`
+10. `environment`
+11. `labels`
 
-Top level: `services` first, then top-level `volumes`/`networks` declarations.
+Top level: `services` first, then `networks` and `volumes` declarations at the bottom.
 
 ```yaml
 # good
@@ -77,9 +78,20 @@ ports:
   - "8080:8080"
 ```
 
+## Volumes
+
+Use named volumes for caches and service state. Keep config files and secrets on disk as bind mounts or env files, never inside a named volume.
+
+## Traefik Labels
+
+Require `traefik.enable=true` and `traefik.http.routers.<name>.rule=Host(...)`. Omit `traefik.http.services.<name>.loadbalancer.server.port` when the image exposes a single port; Traefik infers it.
+
 ## Common Mistakes
 
 - `docker-compose.yaml`, `docker-compose.yml` — name it `compose.yaml`.
 - Opening the file with a block comment explaining the file's purpose — start at `services:`.
 - Bare `port:port` port publishes — publish `127.0.0.1:port:port` unless the service is deliberately exposed, with a one-line inline note saying why.
 - Unquoted port mappings: always quote `"HOST:CONTAINER"`. YAML can read an unquoted `22:22` as a base-60 number.
+- Leaving commented-out `# ports:` blocks — remove unused config.
+- Storing config files in a named volume instead of on disk.
+- Setting a Traefik `loadbalancer.server.port` label when the image exposes one port.
