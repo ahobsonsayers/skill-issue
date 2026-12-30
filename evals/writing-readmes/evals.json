@@ -1,0 +1,53 @@
+{
+  "skill_name": "writing-readmes",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "mixed-readme-contributing",
+      "prompt": "Update README.md for jobs-api and move contributor-only content to CONTRIBUTING.md. Keep user-facing content in README.md and end it with one short link to CONTRIBUTING.md.",
+      "expected_output": "A user-focused README.md with install and run commands, a new CONTRIBUTING.md holding the contributor setup and release steps, and one link between them.",
+      "files": [
+        "evals/writing-readmes/files/mixed-readme-contributing/README.md"
+      ],
+      "assertions": [
+        "README.md keeps the `npm install -g jobs-api` and `jobs-api serve --port 8080` commands",
+        "README.md contains no Development section, no Node 20 setup, no `npm test` or `npm run lint` commands and no release tag step",
+        "CONTRIBUTING.md exists and contains the Node 20 setup, `npm test`, `npm run lint` and the `v*` release tag step",
+        "README.md ends with one short pointer that links to CONTRIBUTING.md",
+        "Neither README.md nor CONTRIBUTING.md contains em dashes, en dashes or semicolons"
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "plain-voice-punctuation",
+      "prompt": "Rewrite README.md for jobs-cli. Keep the real commands and the author's reason, remove marketing copy, and make it plain and direct.",
+      "expected_output": "A plain README.md with the original commands and the author's reason intact, no marketing phrases and no em dashes, en dashes or semicolons.",
+      "files": [
+        "evals/writing-readmes/files/plain-voice-punctuation/README.md"
+      ],
+      "assertions": [
+        "README.md contains no em dashes, en dashes or semicolons",
+        "The words `powerful`, `seamless`, `leverages` and the phrase `whether you're` do not appear in README.md",
+        "The install command `npm install -g jobs-cli` and the usage command `jobs-cli list --queue default` are kept unchanged and in copy-paste ready blocks with no `$` prompt",
+        "The author's reason mentions checking the job queue from the terminal and is not widened into a claim the author did not make",
+        "README.md does not invent features that are not in the original README or its commands"
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "keeps-existing-identity",
+      "prompt": "Tidy README.md for jobs-queue. Remove duplicated contributor notes, fix any style problems and keep the project's existing layout.",
+      "expected_output": "A README.md that keeps the existing centered title block and nav rows, keeps the user run commands and the CONTRIBUTING.md link, and moves the contributor test command out of the README.",
+      "files": [
+        "evals/writing-readmes/files/keeps-existing-identity/README.md"
+      ],
+      "assertions": [
+        "The centered title block and the nav-link row are still present in README.md",
+        "The `docker compose up -d` and `go run ./cmd/queue` commands stay in README.md",
+        "`go test ./...` is no longer in README.md and appears in CONTRIBUTING.md or is replaced by a link to CONTRIBUTING.md",
+        "README.md keeps one short pointer that links to CONTRIBUTING.md",
+        "README.md contains no em dashes, en dashes or semicolons"
+      ]
+    }
+  ]
+}
